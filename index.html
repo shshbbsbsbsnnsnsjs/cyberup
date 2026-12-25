@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CyberUp" />
+    <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <title>CyberUp — ذاكر سايبر</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #07111B;
+      --bg-mesh-1: rgba(20, 217, 176, 0.14);
+      --bg-mesh-2: rgba(40, 200, 245, 0.12);
+      --bg-mesh-3: rgba(255, 184, 48, 0.08);
+      --surface: #0D1C2B;
+      --surface-2: #12263A;
+      --surface-glass: rgba(11, 24, 38, 0.80);
+      --border: rgba(148, 197, 232, 0.14);
+      --border-strong: rgba(148, 197, 232, 0.28);
+      --text: #F2F7FC;
+      --muted: #8FAAC4;
+      --subtle: #66839E;
+
+      --teal: #14D9B0;
+      --teal-soft: rgba(20, 217, 176, 0.14);
+      --cyan: #28C8F5;
+      --cyan-soft: rgba(40, 200, 245, 0.14);
+      --coral: #FF5C72;
+      --coral-soft: rgba(255, 92, 114, 0.15);
+      --amber: #FFB830;
+      --amber-soft: rgba(255, 184, 48, 0.15);
+      --mint: #38E08D;
+      --mint-soft: rgba(56, 224, 141, 0.14);
+
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.28);
+      --shadow-glow: 0 8px 28px rgba(20, 217, 176, 0.26);
+      --ink-on-accent: #05131B;
+    }
+
+    [data-theme="light"] {
+      --bg: #F3F7FB;
+      --bg-mesh-1: rgba(13, 186, 150, 0.12);
+      --bg-mesh-2: rgba(14, 165, 214, 0.11);
+      --bg-mesh-3: rgba(245, 158, 11, 0.10);
+      --surface: #FFFFFF;
+      --surface-2: #EAF1F7;
+      --surface-glass: rgba(255, 255, 255, 0.84);
+      --border: rgba(15, 41, 66, 0.11);
+      --border-strong: rgba(15, 41, 66, 0.22);
+      --text: #0C1F33;
+      --muted: #4C6782;
+      --subtle: #6E88A1;
+
+      --teal: #05967A;
+      --teal-soft: rgba(5, 150, 122, 0.11);
+      --cyan: #0284B5;
+      --cyan-soft: rgba(2, 132, 181, 0.11);
+      --coral: #E12E4B;
+      --coral-soft: rgba(225, 46, 75, 0.11);
+      --amber: #C97A00;
+      --amber-soft: rgba(201, 122, 0, 0.12);
+      --mint: #0D9E5B;
+      --mint-soft: rgba(13, 158, 91, 0.11);
+
+      --shadow-card: 0 8px 24px rgba(12, 31, 51, 0.08);
+      --shadow-glow: 0 10px 26px rgba(5, 150, 122, 0.22);
+      --ink-on-accent: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Cairo', 'SF Pro Arabic', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(620px circle at 12% 4%, var(--bg-mesh-1), transparent 58%),
+        radial-gradient(560px circle at 92% 18%, var(--bg-mesh-2), transparent 56%),
+        radial-gradient(500px circle at 50% 95%, var(--bg-mesh-3), transparent 58%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .ltr { direction: ltr; unicode-bidi: isolate; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      width: 268px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 20px 14px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border);
+      flex-direction: column;
+      gap: 16px;
+      z-index: 20;
+    }
+    @media (min-width: 900px) {
+      .sidebar { display: flex; }
+      .mobile-header, .bottom-dock { display: none !important; }
+      .main-content { padding-bottom: 48px !important; }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #0D2030, #07131F);
+      border: 1px solid rgba(20, 217, 176, 0.35);
+      box-shadow: 0 6px 18px rgba(20, 217, 176, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .xp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .xp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .xp-rank {
+      color: var(--amber);
+    }
+    .xp-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      width: 15%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--teal), var(--cyan), var(--amber));
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-item {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.18s ease;
+    }
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--teal-soft), var(--cyan-soft));
+      border-color: rgba(20, 217, 176, 0.35);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .nav-item.active svg { color: var(--teal); }
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .nav-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .nav-item.active .nav-pill {
+      background: var(--teal);
+      color: var(--ink-on-accent);
+    }
+
+    .side-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .icon-chip:active { transform: scale(0.96); }
+    .icon-chip.timer-chip {
+      border-color: rgba(255, 184, 48, 0.35);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    /* Floating Glass Bottom Dock (iPhone-style!) */
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      z-index: 40;
+      background: var(--surface-glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 18px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dock-btn.active {
+      background: linear-gradient(135deg, var(--teal-soft), var(--cyan-soft));
+      color: var(--teal);
+      font-weight: 800;
+    }
+    .dock-btn svg { width: 19px; height: 19px; }
+
+    /* Main Content */
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .main-content {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 18px 16px calc(100px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) {
+      .main-content { padding: 24px 26px 110px; }
+    }
+
+    .view { display: none; animation: viewPop 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .view.active { display: block; }
+    @keyframes viewPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Buttons */
+    .btn-primary {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      color: var(--ink-on-accent);
+      box-shadow: var(--shadow-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-soft {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-soft:hover { border-color: var(--border-strong); }
+    .btn-soft:active { transform: scale(0.97); }
+
+    /* Hero Banner */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      padding: 22px;
+      background:
+        radial-gradient(420px circle at 8% 12%, rgba(20, 217, 176, 0.24), transparent 60%),
+        radial-gradient(360px circle at 90% 85%, rgba(255, 184, 48, 0.18), transparent 62%),
+        var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (min-width: 720px) {
+      .hero-card {
+        padding: 28px 30px;
+        grid-template-columns: 1.5fr auto;
+      }
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--teal-soft);
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      margin: 0 0 8px;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+    .hero-desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 560px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Readiness Ring */
+    .ring-box {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+    .ring-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-val {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Colorful Stat Chips */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (min-width: 720px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      border-radius: 20px;
+      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stat-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 19px;
+    }
+    .stat-num { font-size: 21px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 24px 0 14px;
+    }
+    .sec-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .sec-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    /* Lecture Worlds Grid */
+    .worlds-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .worlds-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1000px) {
+      .worlds-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .world-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      text-align: right;
+      font: inherit;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .world-card:hover { transform: translateY(-3px); border-color: var(--accent, var(--teal)); }
+    .world-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--accent-soft, var(--teal-soft));
+      filter: blur(22px);
+      pointer-events: none;
+    }
+    .world-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+    .world-badge {
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .world-ret {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .world-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 3px;
+      position: relative;
+    }
+    .world-tagline {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      position: relative;
+    }
+    .world-bar {
+      height: 7px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+      position: relative;
+    }
+    .world-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.5s ease;
+    }
+
+    /* Callout cards */
+    .callout {
+      border-radius: 18px;
+      padding: 15px 17px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .callout.amber { background: var(--amber-soft); border-color: rgba(255, 184, 48, 0.35); }
+    .callout.teal { background: var(--teal-soft); border-color: rgba(20, 217, 176, 0.35); }
+    .callout.coral { background: var(--coral-soft); border-color: rgba(255, 92, 114, 0.35); }
+
+    /* Search & Filter Pills */
+    .input-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+    .input-box:focus { border-color: var(--teal); }
+    .input-box::placeholder { color: var(--subtle); }
+
+    .pill-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .pill-strip::-webkit-scrollbar { display: none; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      border-color: transparent;
+      color: var(--ink-on-accent);
+    }
+
+    /* Lesson Accordions */
+    .lesson-card {
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .lesson-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: right;
+      font: inherit;
+    }
+    .lesson-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .lesson-card.open .lesson-body { max-height: 2200px; }
+    .lesson-card.open .chev { transform: rotate(180deg); }
+    .chev { transition: transform 0.25s ease; flex-shrink: 0; }
+    .lesson-inner {
+      padding: 4px 20px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .two-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Tables */
+    .tbl-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    table.study-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      direction: ltr;
+      text-align: left;
+    }
+    table.study-tbl th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      padding: 9px 12px;
+      white-space: nowrap;
+    }
+    table.study-tbl td {
+      padding: 9px 12px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+    table.study-tbl td:first-child {
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Panel / Generic Card */
+    .panel {
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    /* FSRS Layout */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .split-grid { grid-template-columns: 310px 1fr; }
+      .split-grid.rev { grid-template-columns: 1fr 310px; }
+    }
+
+    /* 3D Flashcards */
+    .flip-scene { perspective: 1200px; }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      overflow-y: auto;
+    }
+    .flip-front {
+      background:
+        radial-gradient(300px circle at 10% 10%, var(--card-glow, var(--teal-soft)), transparent 65%),
+        var(--surface);
+      border: 1px solid var(--border-strong);
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(320px circle at 90% 90%, var(--teal-soft), transparent 65%),
+        var(--surface-2);
+      border: 1.5px solid var(--teal);
+    }
+
+    .conf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .conf-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 8px;
+      font: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.16s ease;
+    }
+    .conf-btn:hover { transform: translateY(-2px); border-color: var(--c, var(--teal)); background: var(--cs, var(--teal-soft)); }
+    .conf-btn strong { font-size: 14px; }
+    .conf-btn span { font-size: 12px; color: var(--muted); }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mx-box {
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .mx-val { font-size: 24px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .mx-title { font-size: 12.5px; font-weight: 700; margin-top: 4px; }
+    .mx-sub { font-size: 12px; color: var(--muted); }
+
+    /* Quiz Options */
+    .qz-opt {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 15px;
+      padding: 13px 16px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      direction: ltr;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.16s ease;
+    }
+    .qz-opt:hover:not(:disabled) { border-color: var(--cyan); transform: translateX(3px); }
+    .qz-opt.correct { border-color: var(--mint); background: var(--mint-soft); }
+    .qz-opt.wrong { border-color: var(--coral); background: var(--coral-soft); }
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 9, 16, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      font-size: 13.5px;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      color: var(--ink-on-accent);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: calc(70px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--surface);
+      border: 1px solid var(--teal);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-glow);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Pulse dot on curve */
+    @keyframes pulseDot {
+      0%, 100% { r: 7; opacity: 1; }
+      50% { r: 10; opacity: 0.72; }
+    }
+    #curve-dot { animation: pulseDot 2s ease-in-out infinite; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="toast"></div>
+
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5.5v5.8c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5.5L12 2z" stroke="#14D9B0" stroke-width="1.8" fill="rgba(20,217,176,0.16)"/>
+          <path d="M13 6.8L8.8 13h3.2l-1 4.2 4.2-6.2H12l1-4.2z" fill="#FFB830"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">CyberUp</div>
+        <div class="brand-sub">ذاكر سايبر • 5 محاضرات</div>
+      </div>
+    </div>
+
+    <div class="xp-card">
+      <div class="xp-top">
+        <span class="xp-rank" id="side-rank">⚡ Level 1 • Packet Scout</span>
+        <span id="side-xp">0 XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="side-xp-bar"></div></div>
+    </div>
+
+    <nav class="side-nav" aria-label="الأقسام">
+      <button class="nav-item active" data-tab="hub">
+        <span class="nav-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2 6.3-6.4 2.1 2-6.3z"/></svg>
+          <span>الرئيسية</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="lectures">
+        <span class="nav-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>المحاضرات</span>
+        </span>
+        <span class="nav-pill">5</span>
+      </button>
+      <button class="nav-item" data-tab="fsrs">
+        <span class="nav-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>منحنى الذاكرة</span>
+        </span>
+        <span class="nav-pill" id="side-fade-pill">3</span>
+      </button>
+      <button class="nav-item" data-tab="cards">
+        <span class="nav-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="13" x="3" y="7" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+          <span>كروت الثقة</span>
+        </span>
+        <span class="nav-pill">25</span>
+      </button>
+      <button class="nav-item" data-tab="feynman">
+        <span class="nav-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>فاينمان</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="quiz">
+        <span class="nav-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>تحدي الامتحان</span>
+        </span>
+        <span class="nav-pill">20</span>
+      </button>
+    </nav>
+
+    <div class="side-footer">
+      <button class="btn-soft" id="side-timer-btn">⏱ مؤقت التركيز <span id="side-timer-txt" class="mono">25:00</span></button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-soft" style="flex:1;" id="side-theme-btn">☀ نهاري</button>
+        <button class="btn-soft" style="flex:1;" id="side-install-btn">📲 آيفون</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-wrap">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <div class="brand" style="padding:0;">
+        <div class="brand-icon" style="width:38px;height:38px;border-radius:12px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5v5.8c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5.5L12 2z" stroke="#14D9B0" stroke-width="1.9" fill="rgba(20,217,176,0.18)"/>
+            <path d="M13 6.8L8.8 13h3.2l-1 4.2 4.2-6.2H12l1-4.2z" fill="#FFB830"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name" style="font-size:16px;">CyberUp</div>
+          <div class="brand-sub" id="mob-xp-sub" style="font-size:12px;">0 XP • Scout</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-chip timer-chip" id="mob-timer-btn">⏱ <span id="mob-timer-txt" class="mono">25:00</span></button>
+        <button class="icon-chip" id="mob-theme-btn" aria-label="تغيير المظهر">☀</button>
+        <button class="icon-chip" id="mob-install-btn" aria-label="تثبيت على آيفون">📲</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ============ 1. HUB ============ -->
+      <section class="view active" id="view-hub">
+        <div class="hero-card">
+          <div>
+            <div class="hero-kicker">🔥 Cisco Cyber Security v2.1 • First Year ICT</div>
+            <h1 class="hero-title" id="hero-greeting">يلا نقفّل السايبر سوا يا بطل!</h1>
+            <p class="hero-desc">
+              الـ 5 محاضرات بتوع د. أماني عرفة كلهم جوه جيبك دلوقتي — متقسمين بألوان ومختبرات وكروت ثقة وفخاخ امتحان، من غير ما تمل ثانية!
+            </p>
+            <div class="hero-actions">
+              <button class="btn-primary" id="rescue-btn">⚡ إنقاذ سريع (5 دقايق)</button>
+              <button class="btn-soft" data-goto="quiz">🎯 تحدي الـ 20 سؤال</button>
+              <button class="btn-soft" id="hero-install-btn">📲 ثبّته على آيفونك</button>
+            </div>
+          </div>
+
+          <div class="ring-box" aria-label="مؤشر جاهزية الامتحان">
+            <svg viewBox="0 0 140 140">
+              <defs>
+                <linearGradient id="readyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#14D9B0"/>
+                  <stop offset="55%" stop-color="#28C8F5"/>
+                  <stop offset="100%" stop-color="#FFB830"/>
+                </linearGradient>
+              </defs>
+              <circle cx="70" cy="70" r="58" fill="none" stroke="var(--surface-2)" stroke-width="11"/>
+              <circle id="ready-ring" cx="70" cy="70" r="58" fill="none" stroke="url(#readyGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="364.42" stroke-dashoffset="364.42" style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1);"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-val" id="ready-val">0%</span>
+              <span class="ring-lbl">جاهز للامتحان</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-ico" style="background:var(--teal-soft);color:var(--teal);">📚</div>
+            <div><div class="stat-num" id="st-lecs">0/5</div><div class="stat-lbl">محاضرات خلصت</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-ico" style="background:var(--cyan-soft);color:var(--cyan);">🃏</div>
+            <div><div class="stat-num" id="st-cards">0/25</div><div class="stat-lbl">كروت اتراجعت</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-ico" style="background:var(--coral-soft);color:var(--coral);">🚨</div>
+            <div><div class="stat-num" id="st-illusion">0</div><div class="stat-lbl">فخاخ اتكشفت</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-ico" style="background:var(--amber-soft);color:var(--amber);">⚡</div>
+            <div><div class="stat-num" id="st-xp">0</div><div class="stat-lbl">نقاط الخبرة XP</div></div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">عوالم المنهج الـ 5</h2>
+            <p class="sec-sub">كل محاضرة ليها لونها وروحها — اضغط على أي عالم وابدأ فوراً</p>
+          </div>
+          <button class="btn-soft" data-goto="lectures">افتح كل الدروس ←</button>
+        </div>
+
+        <div class="worlds-grid" id="worlds-grid"></div>
+
+        <div class="callout amber" style="margin-top:20px;">
+          <strong style="color:var(--amber);">👀 تنبيهات ذكية من السلايدات الأصلية (مهم للامتحان!)</strong>
+          <div style="color:var(--text);">
+            • في <strong>L2 (ص 80)</strong>: سلايد <span class="ltr mono">Cryptojacking</span> مكررة كلام الـ <span class="ltr mono">Cryptocurrency</span> بالغلط!<br>
+            • في <strong>L3 (ص 73)</strong>: سؤال السلوك الخطر مكرر سؤال الإيميل من L2.<br>
+            • في <strong>L5</strong>: الكلام بيقول "3 job search engines" بس السلايد عارضة <strong>4</strong> (<span class="ltr">Indeed, LinkedIn, Monster, CareerBuilder</span>).
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. LECTURES ============ -->
+      <section class="view" id="view-lectures">
+        <div class="sec-head" style="margin-top:0;">
+          <div>
+            <h2 class="sec-title">المحاضرات والملخصات الملونة</h2>
+            <p class="sec-sub">جداول منظمة + تشبيه مصري + فخاخ امتحان + مختبرات تفاعلية</p>
+          </div>
+          <div style="width:100%;max-width:300px;">
+            <input type="search" id="lec-search" class="input-box" placeholder="🔍 دوّر على Rootkit, KRACK, SIEM..." />
+          </div>
+        </div>
+
+        <div class="pill-strip" id="lec-pills" style="margin-bottom:14px;"></div>
+        <div id="lectures-list"></div>
+      </section>
+
+      <!-- ============ 3. FSRS CURVE ============ -->
+      <section class="view" id="view-fsrs">
+        <div class="sec-head" style="margin-top:0;">
+          <div>
+            <h2 class="sec-title">منحنى الذاكرة الحي (FSRS)</h2>
+            <p class="sec-sub">الحق أي محاضرة قبل ما تنزل تحت خط الأمان 80% — واضرب زرار التدعيم وشوف السحر!</p>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div id="fsrs-topics" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div class="panel" style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+              <div>
+                <span id="fsrs-chip" class="world-badge" style="margin-bottom:6px;display:inline-block;">L4</span>
+                <h3 id="fsrs-title" style="margin:0;font-size:19px;font-weight:800;"></h3>
+                <p id="fsrs-sub" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+              </div>
+              <button class="btn-primary" id="fsrs-boost">⚡ دعّم ذاكرتي (+30 XP)</button>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <svg viewBox="0 0 560 225" style="width:100%;min-width:380px;height:auto;" role="img" aria-label="منحنى النسيان">
+                <defs>
+                  <linearGradient id="curveArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#14D9B0" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#14D9B0" stop-opacity="0.01"/>
+                  </linearGradient>
+                  <linearGradient id="curveStroke" x1="0" y1="0" x2="100%" y2="0">
+                    <stop offset="0%" stop-color="#14D9B0"/>
+                    <stop offset="60%" stop-color="#28C8F5"/>
+                    <stop offset="100%" stop-color="#FFB830"/>
+                  </linearGradient>
+                </defs>
+                <line x1="48" y1="24" x2="536" y2="24" stroke="var(--border)" stroke-dasharray="3 3"/>
+                <line x1="48" y1="100" x2="536" y2="100" stroke="var(--border)" stroke-dasharray="3 3"/>
+                <line x1="48" y1="176" x2="536" y2="176" stroke="var(--border-strong)" stroke-width="1.5"/>
+                <line x1="48" y1="24" x2="48" y2="176" stroke="var(--border-strong)" stroke-width="1.5"/>
+                <line x1="48" y1="54" x2="536" y2="54" stroke="#FF5C72" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.8"/>
+                <text x="530" y="47" text-anchor="end" fill="#FF5C72" font-size="12" font-weight="700">منطقة خطر النسيان (80%)</text>
+                <text x="40" y="29" text-anchor="end" fill="var(--muted)" font-size="12">100%</text>
+                <text x="40" y="104" text-anchor="end" fill="var(--muted)" font-size="12">50%</text>
+                <text x="40" y="180" text-anchor="end" fill="var(--muted)" font-size="12">0%</text>
+                <text x="48" y="200" text-anchor="middle" fill="var(--muted)" font-size="12">اليوم</text>
+                <text x="170" y="200" text-anchor="middle" fill="var(--muted)" font-size="12">3 أيام</text>
+                <text x="292" y="200" text-anchor="middle" fill="var(--muted)" font-size="12">7 أيام</text>
+                <text x="414" y="200" text-anchor="middle" fill="var(--muted)" font-size="12">14 يوم</text>
+                <text x="530" y="200" text-anchor="end" fill="var(--muted)" font-size="12">30 يوم</text>
+                <path id="curve-area" fill="url(#curveArea)"/>
+                <path id="curve-next-path" fill="none" stroke="#38E08D" stroke-width="2.2" stroke-dasharray="5 5" opacity="0.78"/>
+                <path id="curve-path" fill="none" stroke="url(#curveStroke)" stroke-width="3.5" stroke-linecap="round"/>
+                <circle id="curve-dot" cx="48" cy="80" r="7" fill="#14D9B0" stroke="var(--surface)" stroke-width="2.5"/>
+              </svg>
+            </div>
+
+            <div class="stats-grid" style="margin-top:0;grid-template-columns:repeat(3,1fr);">
+              <div class="callout" style="text-align:center;">
+                <span style="color:var(--muted);font-size:12px;">احتمال التذكر</span>
+                <strong id="fsrs-ret" style="font-size:20px;"></strong>
+              </div>
+              <div class="callout" style="text-align:center;">
+                <span style="color:var(--muted);font-size:12px;">ثبات الذاكرة</span>
+                <strong id="fsrs-stab" style="font-size:20px;"></strong>
+              </div>
+              <div class="callout" style="text-align:center;">
+                <span style="color:var(--muted);font-size:12px;">المراجعات</span>
+                <strong id="fsrs-reps" style="font-size:20px;"></strong>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn-soft" id="fsrs-go-cards">🃏 راجع كروتها</button>
+              <button class="btn-soft" id="fsrs-go-quiz">🎯 امتحن فيها</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. CONFIDENCE CARDS ============ -->
+      <section class="view" id="view-cards">
+        <div class="sec-head" style="margin-top:0;">
+          <div>
+            <h2 class="sec-title">كروت الثقة وكاشف الوهم (25 كارت)</h2>
+            <p class="sec-sub">قولنا ثقتك الأول قبل ما تقلب — عشان نصطاد أي "فاكر إني عارف" قبل الامتحان!</p>
+          </div>
+          <select id="cc-filter" class="input-box" style="width:auto;min-width:200px;">
+            <option value="all">الكل — خلط ذكي (25)</option>
+            <option value="1">L1: Need for Cyber</option>
+            <option value="2">L2: Attacks &amp; Malware</option>
+            <option value="3">L3: Protect Data</option>
+            <option value="4">L4: Protect Org</option>
+            <option value="5">L5: Careers &amp; Law</option>
+            <option value="weak">🚨 أخطائي ووهم المعرفة</option>
+          </select>
+        </div>
+
+        <div class="split-grid rev">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted);">
+              <strong id="cc-counter">كارت 1 / 25</strong>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-soft" style="padding:6px 12px;" id="cc-prev">السابق</button>
+                <button class="btn-soft" style="padding:6px 12px;" id="cc-shuffle">🔀 خلط</button>
+              </div>
+            </div>
+
+            <div id="cc-stage">
+              <div class="flip-scene">
+                <div class="flip-card" id="cc-card">
+                  <div class="flip-face flip-front" id="cc-front">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <span class="world-badge" id="cc-badge">L1</span>
+                      <span style="font-size:12px;color:var(--muted);">السؤال</span>
+                    </div>
+                    <div style="text-align:center;padding:18px 4px;">
+                      <p id="cc-q" class="ltr" style="font-size:18px;font-weight:800;margin:0;line-height:1.45;"></p>
+                      <p id="cc-hint" class="hidden" style="margin:12px auto 0;font-size:12.5px;color:var(--amber);background:var(--amber-soft);padding:6px 12px;border-radius:10px;display:inline-block;"></p>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+                      <button type="button" id="cc-hint-btn" style="border:none;background:none;color:var(--cyan);font:inherit;font-weight:700;cursor:pointer;">💡 تلميح سريع</button>
+                      <span style="color:var(--muted);">اختار ثقتك تحت</span>
+                    </div>
+                  </div>
+
+                  <div class="flip-face flip-back">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <span id="cc-conf-label" class="world-badge" style="background:var(--teal-soft);color:var(--teal);"></span>
+                      <span style="font-size:12px;color:var(--muted);">الإجابة النموذجية</span>
+                    </div>
+                    <div style="text-align:center;padding:14px 4px;">
+                      <p id="cc-a" class="ltr" style="font-size:16px;font-weight:800;margin:0 0 10px;"></p>
+                      <p id="cc-note" style="font-size:13px;color:var(--muted);margin:0;"></p>
+                    </div>
+                    <div style="text-align:center;font-size:12px;color:var(--muted);">كنت عارفها بجد؟</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="conf-grid" id="cc-conf-row">
+                <button class="conf-btn" data-conf="high" style="--c:var(--mint);--cs:var(--mint-soft);"><strong>متأكد 💪</strong><span>اعرضها</span></button>
+                <button class="conf-btn" data-conf="mid" style="--c:var(--amber);--cs:var(--amber-soft);"><strong>نص نص 🤔</strong><span>اعرضها</span></button>
+                <button class="conf-btn" data-conf="low" style="--c:var(--cyan);--cs:var(--cyan-soft);"><strong>بهبد 🎲</strong><span>اعرضها</span></button>
+              </div>
+
+              <div class="hidden" id="cc-grade-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+                <button class="conf-btn" data-ok="false" style="--c:var(--coral);--cs:var(--coral-soft);border-color:rgba(255,92,114,0.4);color:var(--coral);"><strong>وقعت فيها ✗</strong><span>هتتكرر قريب</span></button>
+                <button class="conf-btn" data-ok="true" style="--c:var(--mint);--cs:var(--mint-soft);border-color:rgba(56,224,141,0.4);color:var(--mint);"><strong>ظبّطتها ✓</strong><span>+15 XP</span></button>
+              </div>
+
+              <div id="cc-fb" class="callout hidden" style="margin-top:12px;"></div>
+            </div>
+
+            <div id="cc-empty" class="panel hidden" style="text-align:center;padding:36px;">
+              🎉 عاش يا بطل! مفيش كروت غلطت فيها حالياً — اختار محاضرة تانية.
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:14px;height:fit-content;">
+            <div>
+              <h3 style="margin:0;font-size:16px;font-weight:800;">مصفوفة الوعي الذاتي</h3>
+              <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">شوف دماغك فين بالظبط</p>
+            </div>
+            <div class="matrix-grid">
+              <div class="mx-box" style="background:var(--coral-soft);border-color:rgba(255,92,114,0.3);">
+                <div class="mx-val" id="mx-illusion" style="color:var(--coral);">0</div>
+                <div class="mx-title">وهم المعرفة 🚨</div>
+                <div class="mx-sub">واثق + غلط</div>
+              </div>
+              <div class="mx-box" style="background:var(--mint-soft);border-color:rgba(56,224,141,0.3);">
+                <div class="mx-val" id="mx-mastery" style="color:var(--mint);">0</div>
+                <div class="mx-title">إتقان حقيقي 💎</div>
+                <div class="mx-sub">واثق + صح</div>
+              </div>
+              <div class="mx-box" style="background:var(--amber-soft);border-color:rgba(255,184,48,0.3);">
+                <div class="mx-val" id="mx-gap" style="color:var(--amber);">0</div>
+                <div class="mx-title">فجوة واضحة 🟡</div>
+                <div class="mx-sub">شاكك + غلط</div>
+              </div>
+              <div class="mx-box" style="background:var(--cyan-soft);border-color:rgba(40,200,245,0.3);">
+                <div class="mx-val" id="mx-lucky" style="color:var(--cyan);">0</div>
+                <div class="mx-title">تخمين صاب ⚡</div>
+                <div class="mx-sub">شاكك + صح</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5. FEYNMAN STUDIO ============ -->
+      <section class="view" id="view-feynman">
+        <div class="sec-head" style="margin-top:0;">
+          <div>
+            <h2 class="sec-title">مختبر فاينمان 🎙️ + قصر الذاكرة</h2>
+            <p class="sec-sub">اشرح الفكرة كأنك بتحكيها لصاحبك على القهوة — لو تقدر تبسّطها يبقى خلاص قفّلتها!</p>
+          </div>
+        </div>
+
+        <div class="pill-strip" id="fn-tabs" style="margin-bottom:14px;"></div>
+
+        <div class="split-grid rev">
+          <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span id="fn-lec" class="world-badge">L1</span>
+                <h3 id="fn-title" style="margin:8px 0 0;font-size:19px;font-weight:800;"></h3>
+              </div>
+              <button class="btn-soft" id="fn-sample" style="padding:7px 12px;font-size:12px;">✨ ورّيني مثال</button>
+            </div>
+            <textarea id="fn-input" class="input-box" rows="4" placeholder="اكتب شرحك بالعربي أو الإنجليزي... (على الآيفون اضغط الميكروفون في الكيبورد واتكلم!)" style="resize:vertical;"></textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="btn-primary" id="fn-check">🔍 حلّل شرحي (+25 XP)</button>
+            </div>
+            <div id="fn-res" class="hidden" style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>نتيجة الفهم</strong>
+                <span id="fn-badge" class="world-badge" style="background:var(--teal-soft);color:var(--teal);"></span>
+              </div>
+              <div id="fn-pillars" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:12px;height:fit-content;">
+            <span class="world-badge" style="background:var(--amber-soft);color:var(--amber);align-self:flex-start;">🧠 قصر الذاكرة</span>
+            <h3 style="margin:0;font-size:17px;font-weight:800;">تشبيه يثبّت في ثانية</h3>
+            <p id="fn-metaphor" style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.65;"></p>
+            <div class="callout coral">
+              <strong style="color:var(--coral);">⚠️ فخ الامتحان</strong>
+              <span id="fn-trap" style="color:var(--text);"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 6. INTERLEAVED QUIZ ============ -->
+      <section class="view" id="view-quiz">
+        <div class="sec-head" style="margin-top:0;">
+          <div>
+            <h2 class="sec-title">حلبة تحدي الامتحان (20 سؤال)</h2>
+            <p class="sec-sub">خلط ذكي يشمل أسئلة <span class="ltr mono">Test Yourself</span> الرسمية من السلايدات!</p>
+          </div>
+          <select id="qz-filter" class="input-box" style="width:auto;min-width:200px;">
+            <option value="all">خلط ذكي — الكل (20)</option>
+            <option value="1">Lecture 1 فقط</option>
+            <option value="2">Lecture 2 فقط</option>
+            <option value="3">Lecture 3 فقط</option>
+            <option value="4">Lecture 4 فقط</option>
+            <option value="5">Lecture 5 فقط</option>
+          </select>
+        </div>
+
+        <div class="panel" id="qz-active" style="max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="qz-tag" class="world-badge"></span>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;">
+              <span id="qz-streak" style="color:var(--amber);">🔥 x0</span>
+              <span id="qz-meta" style="color:var(--muted);"></span>
+            </div>
+          </div>
+          <div class="xp-track"><div id="qz-bar" class="xp-fill" style="width:5%;"></div></div>
+          <h3 id="qz-q" class="ltr" style="margin:0;font-size:18px;font-weight:800;line-height:1.45;text-align:left;"></h3>
+          <div id="qz-opts" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="qz-fb" class="callout hidden"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="qz-live" style="font-size:13px;color:var(--muted);font-weight:700;"></span>
+            <button class="btn-primary hidden" id="qz-next">السؤال اللي بعده ←</button>
+          </div>
+        </div>
+
+        <div class="panel hidden" id="qz-done" style="max-width:740px;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:16px;">
+          <div style="font-size:42px;" id="qz-emoji">🏆</div>
+          <div>
+            <h3 id="qz-final-title" style="margin:0;font-size:26px;font-weight:800;"></h3>
+            <p id="qz-final-sub" style="margin:6px 0 0;color:var(--muted);font-size:14px;"></p>
+          </div>
+          <div id="qz-review" style="display:flex;flex-direction:column;gap:10px;text-align:right;"></div>
+          <div><button class="btn-primary" id="qz-restart">🔁 العب التحدي تاني</button></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Floating Glass Bottom Dock (Mobile / iPhone) -->
+<nav class="bottom-dock" aria-label="التنقل السفلي">
+  <button class="dock-btn active" data-tab="hub">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2 6.3-6.4 2.1 2-6.3z"/></svg>
+    <span>الرئيسية</span>
+  </button>
+  <button class="dock-btn" data-tab="lectures">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+    <span>الدروس</span>
+  </button>
+  <button class="dock-btn" data-tab="fsrs">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+    <span>النسيان</span>
+  </button>
+  <button class="dock-btn" data-tab="cards">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="13" x="3" y="7" rx="2"/></svg>
+    <span>الكروت</span>
+  </button>
+  <button class="dock-btn" data-tab="feynman">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>فاينمان</span>
+  </button>
+  <button class="dock-btn" data-tab="quiz">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>تحدي</span>
+  </button>
+</nav>
+
+<!-- iPhone Install Guide Modal -->
+<div class="modal-backdrop" id="install-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;font-size:19px;font-weight:800;">📲 ثبّت CyberUp على آيفونك</h3>
+      <button class="icon-chip" data-close="install-modal">✕</button>
+    </div>
+    <p style="margin:0;font-size:13.5px;color:var(--muted);">افتح لينك التطبيق من <strong>Safari</strong> على آيفونك واتبع 3 خطوات بس، وهينزل بأيقونته ويشتغل أوفلاين:</p>
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div>اضغط على أيقونة <strong>المشاركة (Share)</strong> المربع اللي طالع منه سهم لفوق تحت الشاشة.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div>انزل شوية واختار <strong>Add to Home Screen</strong> (إضافة إلى الشاشة الرئيسية).</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div>اضغط <strong>Add</strong> — هتلاقيه بأيقونته وسط تطبيقاتك وبيفتح فول سكرين زي أبليكيشن الآب ستور!</div>
+    </div>
+    <button class="btn-primary" data-close="install-modal">تمام، فهمت!</button>
+  </div>
+</div>
+
+<!-- Mini Focus Timer Modal -->
+<div class="modal-backdrop" id="timer-modal">
+  <div class="modal-box" style="text-align:center;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;font-size:18px;font-weight:800;">⏱ مؤقت التركيز العميق</h3>
+      <button class="icon-chip" data-close="timer-modal">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <button class="btn-soft tm-mode" data-min="25">25 د</button>
+      <button class="btn-soft tm-mode" data-min="5">راحة 5</button>
+      <button class="btn-soft tm-mode" data-min="45">45 د</button>
+    </div>
+    <div id="tm-big" class="mono" style="font-size:52px;font-weight:800;letter-spacing:-0.02em;color:var(--amber);">25:00</div>
+    <p id="tm-note" style="margin:0;font-size:13px;color:var(--muted);">اقفل الإشعارات وركّز في هدف واحد بس 💪</p>
+    <div style="display:flex;justify-content:center;gap:10px;">
+      <button class="btn-primary" id="tm-toggle">ابدأ</button>
+      <button class="btn-soft" id="tm-reset">إعادة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORE = 'cyberup_pro_v1';
+
+  const lectureColors = {
+    1: { c: 'var(--teal)', soft: 'var(--teal-soft)', raw: '#14D9B0', emoji: '🛡️', tag: 'الأساسيات ومثلث CIA' },
+    2: { c: 'var(--coral)', soft: 'var(--coral-soft)', raw: '#FF5C72', emoji: '🦠', tag: 'الهجمات والـ Malware' },
+    3: { c: 'var(--cyan)', soft: 'var(--cyan-soft)', raw: '#28C8F5', emoji: '🔐', tag: 'درع بياناتك وخصوصيتك' },
+    4: { c: 'var(--amber)', soft: 'var(--amber-soft)', raw: '#FFB830', emoji: '🏰', tag: 'حماية الشركات والشبكات' },
+    5: { c: 'var(--mint)', soft: 'var(--mint-soft)', raw: '#38E08D', emoji: '🚀', tag: 'القانون والشهادات والمستقبل' }
+  };
+
+  const lectures = [
+    {
+      id: 1, code: 'L1', title: 'The Need for Cybersecurity', ar: 'أهمية الأمن السيبراني والمفاهيم الأساسية', pages: 34,
+      summary: 'حجر الأساس للكورس كله: مثلث CIA، الفرق بين البيانات الشخصية والمؤسسية، أنواع المهاجمين، التهديد الداخلي والخارجي، وأشهر الاختراقات + Stuxnet.',
+      metaphor: 'الـ CIA عامل زي خزنة بنك: Confidentiality محدش يشوف فلوسك (Encryption)، Integrity محدش يزوّر الرصيد (Hashing)، Availability البنك فاتح وقت ما تحب تسحب (Redundancy).',
+      trap: 'فرق مهم أوي: Vulnerability = الثغرة نفسها • Exploit = الكود اللي بيستغلها • Patch = التحديث اللي بيقفلها.',
+      tables: [
+        { h: 'The CIA Triad', cols: ['Pillar', 'Meaning', 'Mechanism'], rows: [['Confidentiality', 'No unauthorized access/disclosure', 'Encryption'], ['Integrity', 'No unauthorized modification', 'Hashing'], ['Availability', 'Reliable timely access', 'Redundancy / uptime']] },
+        { h: 'Core Security Vocabulary', cols: ['Term', 'Definition'], rows: [['Policy', 'Rules & roles to achieve CIA'], ['Vulnerability', 'Flaw exploitable by attackers'], ['Exploit', 'Code/command exploiting a flaw'], ['Patch', 'Update/fix closing vulnerabilities'], ['Asset', 'Data, device, people supporting info'], ['Threat', 'Actor seeking to harm/steal'], ['Breach', 'Successful unauthorized access']] },
+        { h: 'Attackers & Case Studies', cols: ['Name', 'Key Detail'], rows: [['Amateurs', 'Script kiddies using existing tools'], ['White Hats', 'Permission to test & secure'], ['Gray Hats', 'No permission, usually non-malicious'], ['Black Hats', 'Illegal for money/personal/political gain'], ['LastPass', 'Password manager leaked hashes/emails'], ['Vtech', 'Kids toy maker leaked names/pics/chats'], ['Equifax', 'Web app flaw + lookalike phishing site'], ['Stuxnet', 'Cyberwarfare malware vs Iran nuclear plant']] }
+      ],
+      bullets: ['مستويات الحماية: Personal • Corporate • State.', 'بيانات شخصية: Medical (EHR), Education, Employment & Financial.', 'بيانات مؤسسات: Personnel, IP (الحقوق الفكرية), Financial + IoT & Big Data.', 'آثار الـ Breach: Ruined Reputation, Vandalism, Theft, Revenue Lost, Damaged IP.']
+    },
+    {
+      id: 2, code: 'L2', title: 'Attacks, Concepts, & Techniques', ar: 'الهجمات، البرمجيات الخبيثة والثغرات', pages: 93,
+      summary: 'أكبر وأمتع محاضرة: 5 فئات ثغرات، 10 أنواع Malware، الهندسة الاجتماعية، DoS/DDoS/Botnet، هجمات On-Path، كسر الباسورد، APT، وثغرات الـ Hardware الشهيرة.',
+      metaphor: 'Virus زي أنفلونزا محتاجة تفاعل مستخدم • Worm دودة بتمشي وتنسخ نفسها لوحدها • Trojan هدية شكلها بريء جواها عدو ومبتنسخش نفسها!',
+      trap: 'Buffer Overflow (خروج بره حدود الذاكرة) vs Non-validated Input (مدخلات مش متفحّصة زي إيميل غلط). و MitMo زي ZeuS بيسرق كود الـ SMS!',
+      lab: 'pw_order',
+      tables: [
+        { h: '5 Vulnerability Categories', cols: ['Category', 'Example'], rows: [['Buffer Overflow', 'Writing past buffer limit → crash/escalation'], ['Non-validated Input', 'Bad email format / invalid image size'], ['Race Conditions', 'Wrong event order/timing'], ['Weak Security Practices', 'Custom crypto / plain-text emailed password'], ['Access-Control Problems', 'Ex-employees keeping DB access']] },
+        { h: '10 Malware Types', cols: ['Type', 'Key Trait'], rows: [['Spyware', 'Tracks activity & logs keystrokes'], ['Adware', 'Pop-up ads, bundled with spyware'], ['Backdoor', 'Remote access bypassing auth'], ['Ransomware', 'Encrypts files for ransom'], ['Scareware', 'Fake warning pop-ups'], ['Rootkit', 'Modifies OS & hides → full wipe/reinstall'], ['Virus', 'Needs user activation, attaches to .exe'], ['Trojan Horse', 'Disguised decoy, NO self-replication'], ['Worms', 'Self-replicating (Code Red: 300k/19h)'], ['Bot / Botnet', 'Zombies controlled via C&C server']] },
+        { h: 'Password Attacks & HW/SW Exploits', cols: ['Attack', 'How it works'], rows: [['Password Spraying', 'Few common PWs on MANY accounts'], ['Dictionary', 'Words from curated list'], ['Brute-Force', 'Every character combo'], ['Rainbow', 'Precomputed hash tables'], ['Traffic Interception', 'Sniffing plain-text passwords'], ['Rowhammer (HW)', 'RAM capacitors repeated access'], ['Meltdown/Spectre (HW)', 'Side-channel CPU flaws since 1995 (Google)'], ['SYNful Knock (SW)', 'Altered Cisco IOS (1841/2811/3825)']] }
+      ],
+      bullets: ['Username الصح في @Apollo: j.doe12 و jdoe.', 'Social Engineering: Pretexting • Tailgating • Quid pro quo.', '4 خطوات Exploitation: Gather info → Identify OS/services → Find flaw → Use/write exploit.', 'أدوات كسر الباسورد: Ophcrack, L0phtCrack, THC Hydra, RainbowCrack, Medusa.', 'Blended Attacks: Nimda, CodeRed, BugBear, Klez, Slammer, Conficker, ZeuS/LICAT.']
+    },
+    {
+      id: 3, code: 'L3', title: 'Protecting Your Data & Privacy', ar: 'حماية أجهزتك وبياناتك وخصوصيتك', pages: 78,
+      summary: 'الجانب العملي اللي بيلمسك كل يوم: حماية الأجهزة والـ IoT، الواي فاي المنزلي وWPA2/KRACKs، معايير NIST، التشفير (EFS)، الباك أب، المسح النهائي، الـ ToS، 2FA، OAuth، والتصفح الخفي.',
+      metaphor: 'مسح من Recycle Bin زي ما تشطب اسم فصل من الفهرس والصفحات لسه موجودة! المسح الصح (SDelete/Shred) بتشخبط فوقه ١ و٠، والتدمير الفيزيائي بتفرم الورقة.',
+      trap: '3 فخاخ امتحان: (1) إخفاء SSID لوحده مش كفاية. (2) Incognito مش بيمنع الـ fingerprinting ولا الراوتر. (3) ToS عقد ملزم قانونياً!',
+      lab: 'pw_strength',
+      tables: [
+        { h: 'Permanent Deletion Tools', cols: ['OS', 'Tool'], rows: [['Windows', 'SDelete (overwrite 1s & 0s)'], ['Linux', 'Shred'], ['Mac OS X', 'Secure Empty Trash'], ['100% Guaranteed', 'Physical destruction + cloud copies']] },
+        { h: 'Private Browsing Modes', cols: ['Browser', 'Mode Name'], rows: [['Internet Explorer', 'InPrivate'], ['Chrome', 'Incognito'], ['Firefox', 'Private tab / window'], ['Safari', 'Private browsing']] },
+        { h: 'Backup Locations', cols: ['Type', 'Note'], rows: [['Home Network', 'Full control'], ['Secondary / NAS', 'External drive; user maintains'], ['Cloud (AWS)', 'Scales; safe from fire/theft']] }
+      ],
+      bullets: ['IoT devices لازم تتحط على Isolated Network. وأداة Shodan بتدور على الأجهزة المكشوفة.', 'KRACKs (2017): استغلت WPA2 → الحل تحديثات / كابل / VPN.', 'NIST 800-63-3: طول 8–64 حرف، منع الشائع، بدون hints أو انتهاء إجباري أو أسئلة سرية.', 'Windows EFS: ملفات مشفرة بتبان باللون الأخضر (green).', '2FA: كارت/فون • بصمة/وجه • SMS/email code. OAuth: دخول بدون كشف الباسورد.']
+    },
+    {
+      id: 4, code: 'L4', title: 'Protecting the Organization', ar: 'حماية المؤسسات والأجهزة والشبكات', pages: 103,
+      summary: 'العملاق بتاع الكورس: منتجات Cisco الأمنية، 8 أنواع Firewalls، فحص الـ Ports، IDS vs IPS، Zero-Day، التحليل السلوكي (Honeypots & NetFlow)، الـ Pentesting، خطة الاختراق، إدارة المخاطر، SIEM/DLP/ISE.',
+      metaphor: 'IDS = كاميرا مراقبة بره الخط (Offline) بتصوّر وتبلّغ بس • IPS = ظابط واقف على البوابة (Inline) بيمنع أي خطر فوراً • DLP = تفتيش شنط عند الخروج!',
+      trap: 'LAN بمشاركة نت = NAT Firewall • ويندوز يقفل برنامج = Host-based • منع مواقع قمار = Proxy • DLP يحمي 3 حالات: In Use, In Motion, At Rest.',
+      lab: 'ports_lab',
+      tables: [
+        { h: 'Cisco Appliance Mapping', cols: ['Category', 'Cisco Product', 'Role'], rows: [['Router', 'Cisco ISR 4000', 'Interconnect & basic filter'], ['Firewall / IPS', 'Firepower 4100', 'Deep inspection & blocking'], ['VPN', 'AnyConnect', 'Encrypted remote tunnels'], ['Antimalware', 'Cisco AMP', 'Threat Grid APT analysis']] },
+        { h: '8 Firewall Types', cols: ['Type', 'Filters / Does'], rows: [['1. Network Layer', 'Source/dest IP'], ['2. Transport Layer', 'Ports & connection state'], ['3. Application Layer', 'Specific app/service'], ['4. Context Aware', 'User, device, role, threat'], ['5. Proxy Server', 'URLs, domains, media'], ['6. Reverse Proxy', 'Protects/hides web servers'], ['7. NAT Firewall', 'Hides private internal IPs'], ['8. Host-based', 'Ports/OS calls on 1 PC']] },
+        { h: 'Detection & Enterprise Tools', cols: ['Tool', 'Key Fact'], rows: [['IDS', 'Detect/alert ONLY • Offline (Port Mirroring)'], ['IPS', 'Actively BLOCK • Inline • Snort / Sourcefire'], ['SIEM', 'Collects & correlates logs/alerts'], ['DLP', 'Data in use, motion, and rest'], ['ISE & TrustSec', 'Role-Based Access Control (RBAC)']] }
+      ],
+      bullets: ['حالات Port الثلاثة: Open/Accepted • Closed/Denied • Filtered/Dropped.', 'Honeypots = فخاخ لجذب المهاجمين • NetFlow = بيراقب >90 خاصية لعمل Baseline.', 'Pentest (5): Planning → Scanning → Gaining → Maintaining → Analysis & Reporting.', 'Risk Mgmt (4): Frame → Assess → Respond → Monitor (التكلفة ≤ قيمة الأصل).', '7 خطوات وقت الاختراق: تواصل، صدق، تفاصيل+حماية هوية، سبب، دروس، فحص تاني، تعليم!']
+    },
+    {
+      id: 5, code: 'L5', title: 'Will Your Future be in Cybersecurity', ar: 'القانون، الأخلاقيات، الشهادات والمستقبل', pages: 31,
+      summary: 'الختام الذكي: الجوانب القانونية الـ 3، الأسئلة الأخلاقية الـ 5 (قانوني ≠ أخلاقي!)، الشهادات المهنية الـ 5، وCyberSeek.',
+      metaphor: 'الأسئلة الأخلاقية الـ 5 زي إشارة مرور: أي "No" ← أحمر STOP فوراً! أي "Not sure" ← أصفر WAIT واسأل Legal أو HR أو مديرك!',
+      trap: 'احفظ فرق الشهادات: CCST لا تنتهي صلاحيتها • Security+ تطابق DoD 8570.01-M • CISSP محتاجة ≥ 5 سنين خبرة!',
+      tables: [
+        { h: '5 Certifications', cols: ['Cert', 'Level', 'Key Exam Fact'], rows: [['CCST Cybersecurity', 'Entry', 'Does NOT expire'], ['CompTIA Security+', 'Entry', 'U.S. DoD Directive 8570.01-M'], ['EC-Council CEH', 'Intermediate', 'Lawful vulnerability testing'], ['ISC2 CISSP', 'Advanced', 'Requires ≥ 5 yrs experience'], ['CyberOps Associate', 'Associate', 'For SOC analysts']] },
+        { h: '3 Legal Aspects', cols: ['Aspect', 'Principle'], rows: [['Personal', '"Just because you can, does not mean you should."'], ['Corporate', 'Obey national laws; consult Legal/HR if unsure.'], ['International', 'No borders; shaped by practice, opinio juris & treaties.']] }
+      ],
+      bullets: ['مواثيق: ISSA Codes of Ethics • Cisco Code of Business Conduct.', 'Talent Bridge على netacad.com + 4 محركات وظائف: Indeed, LinkedIn, Monster, CareerBuilder.', 'CyberSeek tiers: Feeder → Starting → Mid → Advanced.']
+    }
+  ];
+
+  const flashcards = [
+    { id: 'c1', lec: 1, q: '3 pillars of the CIA Triad & their primary mechanism?', hint: 'تشفير، هاش، توافر.', a: 'Confidentiality (Encryption), Integrity (Hashing), Availability (Redundancy/uptime).', note: 'سرية = محدش يشوف، سلامة = محدش يعدل، توافر = دايماً شغال.' },
+    { id: 'c2', lec: 1, q: 'Vulnerability vs. Exploit vs. Patch?', hint: 'ثغرة / كود / تصليح.', a: 'Vulnerability = flaw • Exploit = code leveraging flaw • Patch = update fixing flaw.', note: 'ثلاثي أساسي في تعريفات L1.' },
+    { id: 'c3', lec: 1, q: 'White Hat vs. Gray Hat vs. Black Hat?', hint: 'الإذن والنية.', a: 'White = authorized • Gray = no permission, usually benign • Black = illegal for gain.', note: 'Amateurs = script kiddies بأدوات جاهزة.' },
+    { id: 'c4', lec: 1, q: 'Which breach hit a children’s smart toy maker?', hint: 'لعبة أطفال.', a: 'Vtech.', note: 'LastPass = باسوردات، Equifax = تقارير ائتمان.' },
+    { id: 'c5', lec: 1, q: 'What was Stuxnet?', hint: 'حرب سيبرانية.', a: 'Modular cyberwarfare malware using stolen digital certs to damage Iran’s nuclear plant.', note: 'أشهر مثال لـ Cyberwarfare.' },
+    { id: 'c6', lec: 2, q: 'Virus vs. Worm vs. Trojan Horse?', hint: 'مين بينسخ نفسه ومين متنكر؟', a: 'Virus needs user activation • Worm self-replicates standalone • Trojan hides intent & does NOT replicate.', note: 'مثال Worm: Code Red (300k سيرفر / 19 ساعة).' },
+    { id: 'c7', lec: 2, q: 'Why does a Rootkit need a full wipe & reinstall?', hint: 'بيغير في إيه؟', a: 'Modifies the OS, escalates privileges, leaves a backdoor & hides from forensics.', note: 'أخطر نوع للتنظيف.' },
+    { id: 'c8', lec: 2, q: 'Password Spraying vs. Brute-Force?', hint: 'كثير من الحسابات vs كل الحروف.', a: 'Spraying: few common PWs across MANY accounts (no lockout). Brute-Force: every combo.', note: 'Rainbow attack = hash tables جاهزة.' },
+    { id: 'c9', lec: 2, q: 'Name the 3 hardware vulnerabilities in Lecture 2.', hint: 'رام + ٢ معالج.', a: 'Rowhammer (RAM), Meltdown (all memory), Spectre (other apps).', note: 'Meltdown & Spectre = side-channel من Google.' },
+    { id: 'c10', lec: 2, q: 'What is MitMo & its named malware example?', hint: 'بيسرق كود SMS.', a: 'Man-In-The-Mobile capturing 2-step SMS codes; example: ZeuS.', note: 'جزء من On-Path Attacks.' },
+    { id: 'c11', lec: 3, q: 'Is hiding the Wi-Fi SSID enough for security?', hint: 'لأ طبعاً!', a: 'No! Change default SSID/password, enable WPA2, update against KRACKs & use VPN.', note: 'KRACKs = Key Reinstallation Attacks (2017).' },
+    { id: 'c12', lec: 3, q: '3 core NIST 800-63-3 password guidelines?', hint: 'الطول + إيه الممنوع؟', a: '8–64 chars, block common PWs, no arbitrary rules, no hints, no forced expiration, allow spaces/viewing.', note: 'NIST بتشجع الطول والبساطة.' },
+    { id: 'c13', lec: 3, q: 'What color are encrypted files in Windows EFS?', hint: 'لون مميز.', a: 'Green (أخضر).', note: 'من Properties → Advanced.' },
+    { id: 'c14', lec: 3, q: 'Permanent deletion tools for Win, Linux & macOS?', hint: '3 أدوات.', a: 'Windows: SDelete • Linux: Shred • Mac OS X: Secure Empty Trash.', note: 'الضمان 100% = تدمير فيزيائي + مسح الكلاود.' },
+    { id: 'c15', lec: 3, q: 'Main limitation of Private Browsing modes?', hint: 'لسه مين بيراقبك؟', a: 'Deletes cookies/history on close, but browser fingerprinting & routers can still track you.', note: 'InPrivate / Incognito / Private window / Private browsing.' },
+    { id: 'c16', lec: 4, q: 'Compare IDS vs. IPS (action + placement).', hint: 'Offline vs Inline.', a: 'IDS: detect/alert ONLY, Offline (port mirroring). IPS: actively BLOCK, Inline.', note: 'Snort (مفتوح) • Sourcefire (تجاري Cisco).' },
+    { id: 'c17', lec: 4, q: 'NAT Firewall vs. Proxy vs. Host-based?', hint: 'IPs / URLs / 1 PC.', a: 'NAT hides private IPs • Proxy filters URLs/domains • Host-based protects 1 computer.', note: 'أسئلة Which One المباشرة في L4.' },
+    { id: 'c18', lec: 4, q: '3 port states in Nmap/Zenmap?', hint: 'مفتوح/مقفول/مفلتر.', a: 'Open/Accepted • Closed/Denied/Not Listening • Filtered/Dropped/Blocked.', note: 'منافذ مشهورة: 21, 22, 25, 80, 443, 3389.' },
+    { id: 'c19', lec: 4, q: 'SIEM vs. DLP vs. Honeypot?', hint: 'لوجز / 3 حالات / طُعم.', a: 'SIEM: logs/alerts correlation • DLP: data in use/motion/rest • Honeypot: decoy luring attackers.', note: 'ISE & TrustSec لتطبيق RBAC.' },
+    { id: 'c20', lec: 4, q: '5 steps of Pentesting & 4 steps of Risk Mgmt?', hint: 'Planning... / Frame...', a: 'Pentest: Planning, Scanning, Gaining, Maintaining, Reporting. Risk: Frame, Assess, Respond, Monitor.', note: 'تكلفة الحماية ≤ قيمة الأصل.' },
+    { id: 'c21', lec: 5, q: 'Which cert NEVER expires, & which needs ≥5 yrs?', hint: 'CCST vs CISSP.', a: 'CCST Cybersecurity never expires • ISC2 CISSP needs ≥ 5 years experience.', note: 'Security+ = DoD Directive 8570.01-M.' },
+    { id: 'c22', lec: 5, q: 'Ethical check flowchart: "No" vs. "Not sure"?', hint: 'إشارة مرور.', a: 'Any "No" → STOP. Any "Not sure" → WAIT & consult manager/Legal/HR.', note: 'قانوني مش دايماً أخلاقي.' },
+    { id: 'c23', lec: 5, q: 'What 3 things shape International Cyber Law?', hint: 'ممارسة / اعتقاد / معاهدات.', a: 'Country practice, opinio juris, and international treaties.', note: 'الإنترنت بلا حدود جغرافية.' },
+    { id: 'c24', lec: 5, q: 'Who is CyberOps Associate made for?', hint: 'فريق مراقبة.', a: 'SOC cybersecurity analysts.', note: 'EC-Council CEH = lawful vulnerability testing.' },
+    { id: 'c25', lec: 5, q: '4 pathway tiers in CyberSeek?', hint: '4 درجات.', a: 'Feeder Roles → Starting-Level → Mid-Level → Advanced-Level.', note: 'مع نطاقات وظائف <10k, 10-30k, >40k.' }
+  ];
+
+  const feynmanPrompts = [
+    { id: 'f1', lec: 1, title: 'اشرح الـ CIA Triad وربط كل ركن بطريقته', sample: 'الـ CIA هي Confidentiality بالـ Encryption للسرية، وIntegrity بالـ Hashing لمنع التعديل، وAvailability بالـ redundancy عشان الخدمة تفضل متاحة طول الوقت.', metaphor: 'خزنة بنك: السرية محدش يشوف غيرك، السلامة الأرصدة متتزورش، التوافر البنك فاتح تسحب وقت ما تحب.', trap: 'متخلطش بين Encryption (للسرية) وHashing (للسلامة)!', pillars: [{ n: 'Confidentiality + Encryption', k: ['confidential','encrypt','سري','تشفر','تشفير'], t: 'اربط السرية بالتشفير.' }, { n: 'Integrity + Hashing', k: ['integrity','hash','سلام','تعديل','تزور'], t: 'اربط السلامة بالـ Hashing.' }, { n: 'Availability + Redundancy', k: ['availab','redundan','uptime','توافر','متاح','شغال'], t: 'اذكر توافر الخدمة والـ redundancy.' }] },
+    { id: 'f2', lec: 2, title: 'الفرق بين Virus وWorm وTrojan Horse', sample: 'الـ Virus محتاج ملف تنفيذي وتدخل المستخدم عشان يشتغل، الـ Worm بتنسخ نفسها وتنتشر لوحدها، والـ Trojan متنكر في لعبة ومبينسخش نفسه.', metaphor: 'Virus = أنفلونزا • Worm = نار بتنتشر لوحدها • Trojan = هدية شكلها بريء جواها عدو.', trap: '"يموّه نيته ولا ينسخ نفسه" = Trojan فوراً.', pillars: [{ n: 'Virus (تفعيل مستخدم)', k: ['virus','فيروس','مستخدم','تنفيذ','executable','usb'], t: 'محتاج تفاعل المستخدم.' }, { n: 'Worm (نسخ ذاتي مستقل)', k: ['worm','دود','لوحدها','تنسخ نفسها','self','standalone'], t: 'بتنسخ نفسها لوحدها.' }, { n: 'Trojan (تنكر بدون نسخ)', k: ['trojan','طرواد','تنكر','متنكر','مبينسخش','لا ينسخ'], t: 'متنكر ومبينسخش نفسه.' }] },
+    { id: 'f3', lec: 3, title: 'ليه Recycle Bin مش مسح نهائي وإيه الحل؟', sample: 'بيمسح المرجع بس والبيانات لسه موجودة. الحل نكتب فوقه 1 و0 بـ SDelete أو Shred، وأضمن حاجة التدمير الفيزيائي مع مسح نسخ الكلاود.', metaphor: 'زي مسح عنوان من الفهرس والصفحة لسه في الكتاب.', trap: 'متنساش نسخ الكلاود (Google Drive / iCloud)!', pillars: [{ n: 'المسح العادي بيشيل المرجع بس', k: ['reference','مرجع','إشار','اشار','لسه','recycle','سلة'], t: 'اذكر إن المرجع بس بيتمسح.' }, { n: 'الكتابة فوقه / SDelete / Shred', k: ['sdelete','shred','overwrite','1','0','أصفار','وحايد','تكتب'], t: 'اذكر SDelete أو Shred.' }, { n: 'التدمير الفيزيائي والكلاود', k: ['physical','فيزيائ','تدمير','cloud','كلاود'], t: 'اذكر التدمير الفيزيائي والكلاود.' }] },
+    { id: 'f4', lec: 4, title: 'الفرق العملي بين IDS وIPS وDLP', sample: 'الـ IDS بيكشف وينذر بس ومكانه Offline، الـ IPS بيمنع ويوقف الهجوم ومكانه Inline، والـ DLP بيحمي البيانات وهي in use وin motion وat rest.', metaphor: 'IDS = كاميرا مراقبة • IPS = ضابط على البوابة • DLP = تفتيش شنط عند الخروج.', trap: 'الـ IDS بيتحط Offline عشان ميزوّدش Latency.', pillars: [{ n: 'IDS (كشف فقط + Offline)', k: ['ids','offline','alert','detect','يكشف','ينذر','أوفلاين'], t: 'كشف وإنذار فقط Offline.' }, { n: 'IPS (منع + Inline)', k: ['ips','inline','block','prevent','يمنع','يوقف'], t: 'منع نشط Inline.' }, { n: 'DLP (3 حالات للبيانات)', k: ['dlp','use','motion','rest','استخدام','نقل','تخزين'], t: 'حالات البيانات التلاتة.' }] },
+    { id: 'f5', lec: 5, title: 'ليه قانوني ≠ أخلاقي وإيه خطوات القرار؟', sample: 'تصرف ممكن يكون قانوني لكن يضر السمعة أو الناس. بنفحص الـ 5 أسئلة زي السياسة وعنوان الأخبار، وأي No بنقف STOP وأي Not sure بنعمل WAIT ونسأل المدير أو HR.', metaphor: 'إشارة مرور: No = أحمر STOP، Not sure = أصفر WAIT.', trap: 'مش كل ما يسمح به القانون أخلاقي!', pillars: [{ n: 'قانوني ≠ أخلاقي', k: ['legal','ethic','قانون','أخلاق','اخلاق','سمع'], t: 'وضح إنهم مختلفين.' }, { n: 'الـ 5 أسئلة (سياسة/أخبار)', k: ['policy','سياس','news','أخبار','اخبار','stakeholder'], t: 'اذكر مثال من الأسئلة.' }, { n: 'STOP / WAIT', k: ['stop','wait','قف','انتظر','hr','legal','مدير'], t: 'اربط No بـ STOP وNot sure بـ WAIT.' }] }
+  ];
+
+  const quizBank = [
+    { lec: 1, src: 'L1 • CIA', q: 'Which mechanism primarily supports Integrity in the CIA Triad?', opts: ['Encryption', 'Hashing', 'Redundancy', 'Firewalls'], ans: 1, exp: 'Hashing detects unauthorized edits (Integrity).', trap: 'Encryption = Confidentiality • Redundancy = Availability.' },
+    { lec: 1, src: 'L1 • Hackers', q: 'Breaks in WITHOUT permission, no malicious intent, reports flaw:', opts: ['White Hat', 'Gray Hat', 'Black Hat', 'Script Kiddie'], ans: 1, exp: 'Gray Hats lack permission even when intent isn’t malicious.', trap: 'White Hats ALWAYS have permission.' },
+    { lec: 1, src: 'L1 • Breaches', q: 'Password manager breached exposing emails, reminders & auth hashes:', opts: ['Equifax', 'Vtech', 'LastPass', 'Stuxnet'], ans: 2, exp: 'LastPass is the password manager case study.', trap: 'Vtech = kids toys • Equifax = credit.' },
+    { lec: 1, src: 'L1 • Terms', q: 'Code/command that takes advantage of a vulnerability:', opts: ['Patch', 'Asset', 'Exploit', 'Policy'], ans: 2, exp: 'Exploit uses the vulnerability; Patch fixes it.', trap: 'Vulnerability is the flaw itself.' },
+    { lec: 2, src: 'L2 • @Apollo', q: 'Best username(s) for @Apollo eLearning?', opts: ['jdoe1990', 'jdoe.IT', 'jane.doe', 'j.doe12 and jdoe'], ans: 3, exp: 'Slides mark j.doe12 and jdoe as correct!', trap: 'Never add birth year, dept (IT) or full name.' },
+    { lec: 2, src: 'L2 • Test Yourself', q: 'Stranger asks you to hold a secure door open:', opts: ['DoS', 'SEO poisoning', 'Social engineering', 'Spraying'], ans: 2, exp: 'Official slide answer: C. Social engineering (Tailgating).', trap: 'Physical trickery is still social engineering.' },
+    { lec: 2, src: 'L2 • Test Yourself', q: 'Browser error: "Your connection was interrupted. A network change was detected."', opts: ['DoS', 'SEO poisoning', 'Rootkit', 'Trojan'], ans: 0, exp: 'Official slide answer: A. DoS.', trap: 'Disrupting availability = DoS.' },
+    { lec: 2, src: 'L2 • Test Yourself', q: 'Top Google result redirects to a fake antivirus ad:', opts: ['DoS', 'SEO poisoning', 'Ransomware', 'Buffer overflow'], ans: 1, exp: 'Official slide answer: B. SEO poisoning.', trap: 'Manipulating search rankings = SEO poisoning.' },
+    { lec: 2, src: 'L2 • Test Yourself', q: 'Former employees still access the customer database:', opts: ['Weak practice', 'Access control problem', 'Non-validated input', 'Race condition'], ans: 1, exp: 'Official slide answer: B. Access control problem.', trap: 'Leftover permissions = Access control.' },
+    { lec: 2, src: 'L2 • Test Yourself', q: 'New users log in with a wrongly formatted email address:', opts: ['Buffer overflow', 'Access control', 'Non-validated input', 'Weak practice'], ans: 2, exp: 'Official slide answer: C. Non-validated input.', trap: 'Bad input accepted = Non-validated input.' },
+    { lec: 2, src: 'L2 • Malware', q: 'Attaches to executables, needs user activation, spreads via USB/email:', opts: ['Worm', 'Virus', 'Trojan Horse', 'Bot'], ans: 1, exp: 'Virus needs user activation; Worm self-replicates standalone.', trap: 'Trojan doesn’t self-replicate.' },
+    { lec: 3, src: 'L3 • ToS', q: 'In the @Apollo photo lab, Terms of Service act as a:', opts: ['Casual tip', 'Legally binding contract', 'Optional guide', 'Temp license'], ans: 1, exp: 'Option 3: legally binding contract.', trap: 'Default privacy settings are often open!' },
+    { lec: 3, src: 'L3 • IoT', q: 'Best practice for rarely updated home IoT devices:', opts: ['Hide SSID only', 'Turn off WPA2', 'Isolated network', 'Use public Wi-Fi'], ans: 2, exp: 'Place IoT on an isolated network.', trap: 'Hiding SSID alone is insufficient.' },
+    { lec: 3, src: 'L3 • NIST', q: 'Recommended by NIST 800-63-3:', opts: ['Password hints', 'Forced expiration', '8–64 chars & view while typing', 'Secret questions'], ans: 2, exp: 'NIST favors length & usability, no hints/rotation.', trap: 'Hints & secret questions are discouraged.' },
+    { lec: 3, src: 'L3 • Deletion', q: 'Linux tool for permanently overwriting deleted blocks:', opts: ['SDelete', 'Shred', 'Secure Empty Trash', 'Snort'], ans: 1, exp: 'Win: SDelete • Linux: Shred • Mac: Secure Empty Trash.', trap: 'Snort is an IDS/IPS.' },
+    { lec: 4, src: 'L4 • Which One?', q: 'LAN sharing 1 internet connection by hiding private IPs:', opts: ['Proxy', 'Host-based', 'NAT Firewall', 'Reverse Proxy'], ans: 2, exp: 'NAT Firewall masquerades private IPs.', trap: 'Proxy filters URLs.' },
+    { lec: 4, src: 'L4 • IDS/IPS', q: 'Sits OFFLINE (port mirroring) to detect & alert WITHOUT blocking:', opts: ['IPS', 'IDS', 'DLP', 'VPN'], ans: 1, exp: 'IDS is passive/offline → zero latency.', trap: 'IPS sits INLINE and blocks.' },
+    { lec: 4, src: 'L4 • Tools', q: 'Protects data in use, in motion, and at rest:', opts: ['SIEM', 'DLP', 'NetFlow', 'Nmap'], ans: 1, exp: 'Data Loss Prevention (DLP) covers all 3 states.', trap: 'SIEM correlates logs.' },
+    { lec: 4, src: 'L4 • Pentest', q: 'Correct order of the 5 Penetration Testing steps:', opts: ['Scanning → Planning → Gaining → Maintaining → Report', 'Planning → Scanning → Gaining Access → Maintaining Access → Analysis & Reporting', 'Gaining → Scanning → Planning → Report → Maintaining', 'Planning → Maintaining → Scanning → Report → Gaining'], ans: 1, exp: 'Always start with Planning (recon & footprinting).', trap: 'Scanning comes after Planning.' },
+    { lec: 5, src: 'L5 • Certs', q: 'Which certification satisfies U.S. DoD Directive 8570.01-M?', opts: ['CCST', 'CompTIA Security+', 'EC-Council CEH', 'CyberOps Associate'], ans: 1, exp: 'Security+ meets DoD 8570.01-M; CCST never expires.', trap: 'CISSP requires ≥5 yrs experience.' }
+  ];
+
+  // ========= STATE =========
+  const defaults = () => ({
+    theme: 'dark',
+    xp: 0,
+    studied: [],
+    fsrs: {
+      1: { ret: 86, stab: 9.0, reps: 3 },
+      2: { ret: 58, stab: 3.5, reps: 1 },
+      3: { ret: 72, stab: 5.0, reps: 2 },
+      4: { ret: 49, stab: 2.8, reps: 1 },
+      5: { ret: 82, stab: 8.0, reps: 2 }
+    },
+    matrix: { illusion: 0, mastery: 0, gap: 0, lucky: 0 },
+    reviewed: {},
+    weak: [],
+    fnScores: {},
+    lastQuiz: null
+  });
+  let state = defaults();
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (raw) state = { ...defaults(), ...JSON.parse(raw) };
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
+
+  // ========= CONFETTI & TOAST =========
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function boomConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#14D9B0', '#28C8F5', '#FFB830', '#FF5C72', '#38E08D'];
+    const parts = Array.from({ length: 65 }, () => ({
+      x: canvas.width / 2,
+      y: canvas.height * 0.42,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -Math.random() * 12 - 3,
+      g: 0.34,
+      s: Math.random() * 6 + 4,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.3,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      life: 1
+    }));
+    let raf;
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      parts.forEach(p => {
+        if (p.life <= 0) return;
+        alive = true;
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.r += p.vr; p.life -= 0.016;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
+        ctx.restore();
+      });
+      if (alive) raf = requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    step();
+  }
+
+  function addXP(amt, reason) {
+    state.xp += amt;
+    save();
+    updateUI();
+    if (reason) toast(`+${amt} XP • ${reason}`);
+  }
+
+  function getRank(xp) {
+    if (xp >= 700) return { lvl: 5, name: 'Cyber Guru 👑', pct: 100 };
+    if (xp >= 450) return { lvl: 4, name: 'SOC Analyst', pct: ((xp - 450) / 250) * 100 };
+    if (xp >= 250) return { lvl: 3, name: 'Firewall Guardian', pct: ((xp - 250) / 200) * 100 };
+    if (xp >= 100) return { lvl: 2, name: 'Cipher Hunter', pct: ((xp - 100) / 150) * 100 };
+    return { lvl: 1, name: 'Packet Scout', pct: (xp / 100) * 100 };
+  }
+
+  // ========= THEME =========
+  function applyTheme(t) {
+    state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    const lbl = t === 'dark' ? '☀ نهاري' : '🌙 ليلي';
+    document.getElementById('side-theme-btn').textContent = lbl;
+    document.getElementById('mob-theme-btn').textContent = t === 'dark' ? '☀' : '🌙';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = t === 'dark' ? '#07111B' : '#F3F7FB';
+    save();
+  }
+  applyTheme(state.theme);
+  document.getElementById('side-theme-btn').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+  document.getElementById('mob-theme-btn').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+
+  // ========= MODALS =========
+  const openModal = id => document.getElementById(id).classList.add('open');
+  const closeModal = id => document.getElementById(id).classList.remove('open');
+  ['side-install-btn', 'mob-install-btn', 'hero-install-btn'].forEach(id => document.getElementById(id).addEventListener('click', () => openModal('install-modal')));
+  ['side-timer-btn', 'mob-timer-btn'].forEach(id => document.getElementById(id).addEventListener('click', () => openModal('timer-modal')));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+  // ========= MINI FOCUS TIMER =========
+  let tmSec = 25 * 60, tmBase = 25 * 60, tmInt = null;
+  function fmt(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+  function paintTimer() {
+    const str = fmt(tmSec);
+    document.getElementById('tm-big').textContent = str;
+    document.getElementById('side-timer-txt').textContent = str;
+    document.getElementById('mob-timer-txt').textContent = str;
+  }
+  document.querySelectorAll('.tm-mode').forEach(b => b.addEventListener('click', () => {
+    clearInterval(tmInt); tmInt = null;
+    tmBase = Number(b.dataset.min) * 60; tmSec = tmBase;
+    document.getElementById('tm-toggle').textContent = 'ابدأ';
+    paintTimer();
+  }));
+  document.getElementById('tm-toggle').addEventListener('click', () => {
+    if (tmInt) { clearInterval(tmInt); tmInt = null; document.getElementById('tm-toggle').textContent = 'استكمال'; return; }
+    document.getElementById('tm-toggle').textContent = 'إيقاف';
+    tmInt = setInterval(() => {
+      tmSec--;
+      if (tmSec <= 0) { tmSec = 0; clearInterval(tmInt); tmInt = null; boomConfetti(); addXP(40, 'خلصت جلسة تركيز!'); document.getElementById('tm-toggle').textContent = 'ابدأ'; }
+      paintTimer();
+    }, 1000);
+  });
+  document.getElementById('tm-reset').addEventListener('click', () => { clearInterval(tmInt); tmInt = null; tmSec = tmBase; document.getElementById('tm-toggle').textContent = 'ابدأ'; paintTimer(); });
+
+  // ========= NAV =========
+  function go(tab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) go(g.dataset.goto); });
+  document.getElementById('rescue-btn').addEventListener('click', () => {
+    const worst = Object.entries(state.fsrs).sort((a,b) => a[1].ret - b[1].ret)[0][0];
+    selFsrs = Number(worst); renderFsrs(); go('fsrs');
+  });
+
+  // ========= GLOBAL UPDATE =========
+  function updateUI() {
+    const rank = getRank(state.xp);
+    document.getElementById('side-rank').textContent = `⚡ Lv.${rank.lvl} • ${rank.name}`;
+    document.getElementById('side-xp').textContent = `${state.xp} XP`;
+    document.getElementById('side-xp-bar').style.width = `${Math.max(8, rank.pct)}%`;
+    document.getElementById('mob-xp-sub').textContent = `${state.xp} XP • ${rank.name}`;
+    document.getElementById('st-xp').textContent = String(state.xp);
+
+    const avgRet = Object.values(state.fsrs).reduce((s, x) => s + x.ret, 0) / 5;
+    const ready = Math.min(100, Math.round(
+      avgRet * 0.25 +
+      (state.studied.length / 5) * 20 +
+      (Object.keys(state.reviewed).length / 25) * 20 +
+      (Object.values(state.fnScores).reduce((a,b) => a + b, 0) / 500) * 15 +
+      (state.lastQuiz !== null ? (state.lastQuiz / 100) * 20 : 0)
+    ));
+    document.getElementById('ready-val').textContent = ready + '%';
+    document.getElementById('ready-ring').style.strokeDashoffset = String(364.42 - (364.42 * ready) / 100);
+    document.getElementById('st-lecs').textContent = `${state.studied.length}/5`;
+    document.getElementById('st-cards').textContent = `${Object.keys(state.reviewed).length}/25`;
+    document.getElementById('st-illusion').textContent = String(state.matrix.illusion);
+    document.getElementById('side-fade-pill').textContent = String(Object.values(state.fsrs).filter(x => x.ret < 80).length);
+
+    document.getElementById('hero-greeting').textContent =
+      ready >= 75 ? 'وحش السايبر! الامتحان في جيبك 🏆' :
+      state.xp >= 100 ? 'شغلك عالي أوي — كمّل بنفس الريتم 🔥' :
+      'يلا نقفّل السايبر سوا يا بطل!';
+  }
+
+  // ========= HUB WORLDS =========
+  function renderWorlds() {
+    const g = document.getElementById('worlds-grid');
+    g.innerHTML = '';
+    lectures.forEach(l => {
+      const col = lectureColors[l.id];
+      const f = state.fsrs[l.id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-card';
+      btn.style.setProperty('--accent', col.c);
+      btn.style.setProperty('--accent-soft', col.soft);
+      btn.innerHTML = `
+        <div class="world-top">
+          <span class="world-badge">${col.emoji} ${l.code} • ${l.pages} ص</span>
+          <span class="world-ret">${state.studied.includes(l.id) ? '✓ ' : ''}${f.ret}%</span>
+        </div>
+        <div>
+          <h3 class="world-title ltr" style="text-align:right;">${l.title}</h3>
+          <p class="world-tagline">${col.tag}</p>
+        </div>
+        <div class="world-bar"><div class="world-bar-fill" style="width:${f.ret}%"></div></div>
+      `;
+      btn.addEventListener('click', () => { lecFilter = String(l.id); renderLecPills(); renderLectures(l.id); go('lectures'); });
+      g.appendChild(btn);
+    });
+  }
+
+  // ========= LECTURES =========
+  let lecFilter = 'all', lecQuery = '';
+  function renderLecPills() {
+    const bar = document.getElementById('lec-pills');
+    bar.innerHTML = '';
+    [{ v: 'all', label: 'الكل (5)' }, ...lectures.map(l => ({ v: String(l.id), label: `${lectureColors[l.id].emoji} ${l.code}` }))].forEach(it => {
+      const b = document.createElement('button');
+      b.className = `pill ${lecFilter === it.v ? 'active' : ''}`;
+      b.textContent = it.label;
+      b.addEventListener('click', () => { lecFilter = it.v; renderLecPills(); renderLectures(); });
+      bar.appendChild(b);
+    });
+  }
+
+  function labBlock(type) {
+    if (type === 'pw_order') {
+      return `
+      <div class="callout teal" data-lab="pw_order">
+        <strong style="color:var(--teal);">🎮 لعبة L2: رتّب الباسوردات من الأسهل كسراً → الأصعب</strong>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px;" class="ltr">
+          <button type="button" class="btn-soft mono pw-o" data-v="K4km9n2R">K4km9n2R</button>
+          <button type="button" class="btn-soft mono pw-o" data-v="H$1gh#7iD@3">H$1gh#7iD@3</button>
+          <button type="button" class="btn-soft mono pw-o" data-v="Password">Password</button>
+          <button type="button" class="btn-soft mono pw-o" data-v="3trawberry">3trawberry</button>
+        </div>
+        <div class="pw-o-out" style="font-size:12px;color:var(--muted);margin-top:4px;">اضغط عليهم بالترتيب الصح!</div>
+      </div>`;
+    }
+    if (type === 'pw_strength') {
+      const list = [['April012000','WEAK','تاريخ ميلاد'],['J0n@than#81','STRONG','طويل+رموز'],['Iloveyou','WEAK','كلمة شائعة'],['!Lik 3MySch001','STRONG','Passphrase'],['1q2w3e4r','WEAK','نمط كيبورد'],['Password123','WEAK','أشهر ضعيف']];
+      return `
+      <div class="callout" style="background:var(--cyan-soft);border-color:rgba(40,200,245,0.3);">
+        <strong style="color:var(--cyan);">🧪 مختبر L3: اكشف تقييم الباسورد</strong>
+        <div class="two-col" style="margin-top:6px;">
+          ${list.map(([pw,res,why]) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:var(--surface);">
+              <span class="mono ltr" style="font-size:12px;font-weight:700;">${pw}</span>
+              <button type="button" class="btn-soft pw-rev" data-r="${res}" data-w="${why}" style="padding:4px 9px;font-size:12px;">اكشف</button>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+    if (type === 'ports_lab') {
+      const pts = [['21','FTP'],['22','SSH'],['25','SMTP'],['80','HTTP'],['443','HTTPS'],['3389','RDP']];
+      return `
+      <div class="callout amber">
+        <strong style="color:var(--amber);">🔌 أشهر منافذ Nmap المفتوحة (L4)</strong>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;text-align:center;" class="ltr">
+          ${pts.map(([n,nm]) => `<div style="padding:8px;border-radius:11px;background:var(--surface);"><div class="mono" style="font-weight:800;color:var(--amber);font-size:15px;">${n}</div><div style="font-size:12px;color:var(--muted);">${nm}</div></div>`).join('')}
+        </div>
+      </div>`;
+    }
+    return '';
+  }
+
+  function renderLectures(openId = null) {
+    const wrap = document.getElementById('lectures-list');
+    wrap.innerHTML = '';
+    const items = lectures.filter(l => (lecFilter === 'all' || String(l.id) === lecFilter) && (!lecQuery || JSON.stringify(l).toLowerCase().includes(lecQuery)));
+    if (!items.length) { wrap.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);">مفيش نتائج — جرّب كلمة تانية!</div>`; return; }
+
+    items.forEach((l, i) => {
+      const col = lectureColors[l.id];
+      const done = state.studied.includes(l.id);
+      const opened = openId === l.id || lecFilter !== 'all' || lecQuery !== '' || i === 0;
+      const el = document.createElement('div');
+      el.className = `lesson-card ${opened ? 'open' : ''}`;
+      el.style.borderColor = opened ? col.raw + '55' : '';
+      el.innerHTML = `
+        <button type="button" class="lesson-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="world-badge" style="background:${col.soft};color:${col.c};">${col.emoji} ${l.code} • ${l.pages} ص</span>
+              ${done ? '<span style="font-size:12px;font-weight:800;color:var(--mint);">✓ خلّصتها</span>' : ''}
+            </div>
+            <div class="ltr" style="font-size:17px;font-weight:800;text-align:right;">${l.title}</div>
+            <div style="font-size:12.5px;color:var(--muted);">${l.ar}</div>
+          </div>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="lesson-body">
+          <div class="lesson-inner">
+            <p style="margin:0;font-size:14px;">${l.summary}</p>
+            <div class="two-col">
+              <div class="callout teal"><strong style="color:var(--teal);">🧠 تشبيه مصري يثبّتها</strong><span>${l.metaphor}</span></div>
+              <div class="callout coral"><strong style="color:var(--coral);">👀 فخ الامتحان</strong><span>${l.trap}</span></div>
+            </div>
+            ${l.tables.map(t => `
+              <div>
+                <div class="ltr" style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;text-align:right;">${t.h}</div>
+                <div class="tbl-wrap"><table class="study-tbl"><thead><tr>${t.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+              </div>`).join('')}
+            <ul style="margin:0;padding-right:18px;font-size:13.5px;display:flex;flex-direction:column;gap:5px;">
+              ${l.bullets.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+            ${l.lab ? labBlock(l.lab) : ''}
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <button type="button" class="${done ? 'btn-soft' : 'btn-primary'}" data-done="${l.id}">${done ? '✓ تمت المذاكرة' : 'علّمها كمذاكرة (+50 XP)'}</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn-soft" data-jc="${l.id}">🃏 كروتها</button>
+                <button type="button" class="btn-soft" data-jq="${l.id}">🎯 اختبارها</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      el.querySelector('.lesson-head').addEventListener('click', () => el.classList.toggle('open'));
+      wrap.appendChild(el);
+    });
+
+    wrap.querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', () => {
+      const id = Number(b.dataset.done);
+      if (!state.studied.includes(id)) {
+        state.studied.push(id);
+        state.fsrs[id].ret = Math.min(100, state.fsrs[id].ret + 20);
+        state.fsrs[id].stab = +(state.fsrs[id].stab * 1.4).toFixed(1);
+        boomConfetti();
+        addXP(50, `عاش! قفّلت L${id}`);
+      } else {
+        state.studied = state.studied.filter(x => x !== id);
+        save(); updateUI();
+      }
+      renderWorlds(); renderLectures(id); renderFsrs();
+    }));
+    wrap.querySelectorAll('[data-jc]').forEach(b => b.addEventListener('click', () => { document.getElementById('cc-filter').value = b.dataset.jc; rebuildDeck(); go('cards'); }));
+    wrap.querySelectorAll('[data-jq]').forEach(b => b.addEventListener('click', () => { document.getElementById('qz-filter').value = b.dataset.jq; rebuildQuiz(); go('quiz'); }));
+
+    // pw order game
+    const pwLab = wrap.querySelector('[data-lab="pw_order"]');
+    if (pwLab) {
+      const target = ['Password','3trawberry','K4km9n2R','H$1gh#7iD@3'];
+      let picks = [];
+      pwLab.querySelectorAll('.pw-o').forEach(btn => btn.addEventListener('click', () => {
+        if (picks.includes(btn.dataset.v)) return;
+        picks.push(btn.dataset.v);
+        btn.style.borderColor = 'var(--teal)';
+        const out = pwLab.querySelector('.pw-o-out');
+        out.textContent = 'الترتيب: ' + picks.join(' → ');
+        if (picks.length === 4) {
+          if (picks.every((v, i) => v === target[i])) {
+            out.innerHTML = '<strong style="color:var(--mint);">صح ١٠٠٪! وحش 🎉</strong>';
+            boomConfetti(); addXP(20, 'مختبر الباسورد!');
+          } else {
+            out.innerHTML = `<strong style="color:var(--coral);">قريب! الصح: ${target.join(' → ')}</strong>`;
+            setTimeout(() => { picks = []; pwLab.querySelectorAll('.pw-o').forEach(x => x.style.borderColor = ''); }, 2000);
+          }
+        }
+      }));
+    }
+    wrap.querySelectorAll('.pw-rev').forEach(b => b.addEventListener('click', () => {
+      const strong = b.dataset.r === 'STRONG';
+      b.textContent = `${b.dataset.r} • ${b.dataset.w}`;
+      b.style.color = strong ? 'var(--mint)' : 'var(--coral)';
+      b.disabled = true;
+    }));
+  }
+  document.getElementById('lec-search').addEventListener('input', e => { lecQuery = e.target.value.trim().toLowerCase(); renderLectures(); });
+
+  // ========= FSRS =========
+  let selFsrs = 4;
+  function mkPath(ret, stab, closeArea) {
+    let d = '';
+    for (let i = 0; i <= 30; i++) {
+      const r = Math.max(0.05, (ret / 100) * Math.exp(-i / Math.max(2, stab)));
+      const x = 48 + (i / 30) * 488;
+      const y = 24 + (1 - r) * 152;
+      d += (i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    if (closeArea) d += ' L 536 176 L 48 176 Z';
+    return d;
+  }
+  function renderFsrs() {
+    const list = document.getElementById('fsrs-topics');
+    list.innerHTML = '';
+    lectures.forEach(l => {
+      const col = lectureColors[l.id];
+      const f = state.fsrs[l.id];
+      const act = l.id === selFsrs;
+      const b = document.createElement('button');
+      b.className = 'world-card';
+      b.style.padding = '14px 16px';
+      b.style.gap = '10px';
+      b.style.setProperty('--accent', col.c);
+      b.style.setProperty('--accent-soft', col.soft);
+      if (act) b.style.borderColor = col.raw;
+      b.innerHTML = `
+        <div class="world-top"><span style="font-size:13px;font-weight:800;">${col.emoji} ${l.code}: ${col.tag}</span><span class="world-ret">${f.ret}%</span></div>
+        <div class="world-bar"><div class="world-bar-fill" style="width:${f.ret}%"></div></div>
+      `;
+      b.addEventListener('click', () => { selFsrs = l.id; renderFsrs(); });
+      list.appendChild(b);
+    });
+    const l = lectures.find(x => x.id === selFsrs);
+    const col = lectureColors[selFsrs];
+    const f = state.fsrs[selFsrs];
+    const chip = document.getElementById('fsrs-chip');
+    chip.textContent = `${col.emoji} ${l.code}`;
+    chip.style.background = col.soft;
+    chip.style.color = col.c;
+    document.getElementById('fsrs-title').textContent = l.title;
+    document.getElementById('fsrs-sub').textContent = f.ret < 80 ? '🚨 دخلت منطقة النسيان — التدعيم دلوقتي هيضاعف عمرها!' : '💎 تمام التمام! المحاضرة ثابتة فوق الحد الآمن.';
+    document.getElementById('fsrs-ret').textContent = f.ret + '%';
+    document.getElementById('fsrs-stab').textContent = f.stab.toFixed(1) + ' يوم';
+    document.getElementById('fsrs-reps').textContent = String(f.reps);
+    document.getElementById('curve-path').setAttribute('d', mkPath(f.ret, f.stab, false));
+    document.getElementById('curve-area').setAttribute('d', mkPath(f.ret, f.stab, true));
+    document.getElementById('curve-next-path').setAttribute('d', mkPath(100, f.stab * 1.9, false));
+    document.getElementById('curve-dot').setAttribute('cy', (24 + (1 - f.ret / 100) * 152).toFixed(1));
+  }
+  document.getElementById('fsrs-boost').addEventListener('click', () => {
+    const f = state.fsrs[selFsrs];
+    f.ret = 100; f.stab = Math.min(45, +(f.stab * 1.85).toFixed(1)); f.reps++;
+    addXP(30, 'دماغك بقى فولاذ!');
+    renderFsrs(); renderWorlds();
+  });
+  document.getElementById('fsrs-go-cards').addEventListener('click', () => { document.getElementById('cc-filter').value = String(selFsrs); rebuildDeck(); go('cards'); });
+  document.getElementById('fsrs-go-quiz').addEventListener('click', () => { document.getElementById('qz-filter').value = String(selFsrs); rebuildQuiz(); go('quiz'); });
+
+  // ========= FLASHCARDS =========
+  let deck = [...flashcards], ccIdx = 0, ccConf = null;
+  function rebuildDeck() {
+    const v = document.getElementById('cc-filter').value;
+    deck = v === 'all' ? [...flashcards] : v === 'weak' ? flashcards.filter(c => state.weak.includes(c.id)) : flashcards.filter(c => String(c.lec) === v);
+    ccIdx = 0; renderCard();
+  }
+  function renderCard() {
+    const stage = document.getElementById('cc-stage'), empty = document.getElementById('cc-empty');
+    if (!deck.length) { stage.classList.add('hidden'); empty.classList.remove('hidden'); document.getElementById('cc-counter').textContent = '0 / 0'; return; }
+    stage.classList.remove('hidden'); empty.classList.add('hidden');
+    const c = deck[ccIdx % deck.length];
+    const col = lectureColors[c.lec];
+    ccConf = null;
+    document.getElementById('cc-front').style.setProperty('--card-glow', col.soft);
+    const badge = document.getElementById('cc-badge');
+    badge.textContent = `${col.emoji} Lecture ${c.lec}`;
+    badge.style.background = col.soft;
+    badge.style.color = col.c;
+    document.getElementById('cc-counter').textContent = `كارت ${(ccIdx % deck.length) + 1} / ${deck.length}`;
+    document.getElementById('cc-q').textContent = c.q;
+    document.getElementById('cc-hint').textContent = '💡 ' + c.hint;
+    document.getElementById('cc-hint').classList.add('hidden');
+    document.getElementById('cc-hint-btn').classList.remove('hidden');
+    document.getElementById('cc-a').textContent = c.a;
+    document.getElementById('cc-note').textContent = c.note;
+    document.getElementById('cc-card').classList.remove('flipped');
+    document.getElementById('cc-conf-row').classList.remove('hidden');
+    document.getElementById('cc-grade-row').classList.add('hidden');
+  }
+  function renderMatrix() {
+    document.getElementById('mx-illusion').textContent = String(state.matrix.illusion);
+    document.getElementById('mx-mastery').textContent = String(state.matrix.mastery);
+    document.getElementById('mx-gap').textContent = String(state.matrix.gap);
+    document.getElementById('mx-lucky').textContent = String(state.matrix.lucky);
+  }
+  document.getElementById('cc-filter').addEventListener('change', rebuildDeck);
+  document.getElementById('cc-hint-btn').addEventListener('click', () => { document.getElementById('cc-hint').classList.remove('hidden'); document.getElementById('cc-hint-btn').classList.add('hidden'); });
+  document.getElementById('cc-prev').addEventListener('click', () => { if (!deck.length) return; ccIdx = (ccIdx - 1 + deck.length) % deck.length; renderCard(); });
+  document.getElementById('cc-shuffle').addEventListener('click', () => { deck.sort(() => Math.random() - 0.5); ccIdx = 0; renderCard(); toast('تم خلط الكروت 🔀'); });
+
+  const cMap = { high: 'متأكد 💪', mid: 'نص نص 🤔', low: 'بهبد 🎲' };
+  document.querySelectorAll('#cc-conf-row [data-conf]').forEach(b => b.addEventListener('click', () => {
+    ccConf = b.dataset.conf;
+    document.getElementById('cc-conf-label').textContent = 'ثقتك: ' + cMap[ccConf];
+    document.getElementById('cc-card').classList.add('flipped');
+    document.getElementById('cc-conf-row').classList.add('hidden');
+    document.getElementById('cc-grade-row').classList.remove('hidden');
+    document.getElementById('cc-fb').classList.add('hidden');
+  }));
+  document.querySelectorAll('#cc-grade-row [data-ok]').forEach(b => b.addEventListener('click', () => {
+    const ok = b.dataset.ok === 'true', high = ccConf === 'high';
+    const c = deck[ccIdx % deck.length];
+    state.reviewed[c.id] = true;
+    const fb = document.getElementById('cc-fb');
+    fb.classList.remove('hidden');
+    if (high && !ok) {
+      state.matrix.illusion++;
+      if (!state.weak.includes(c.id)) state.weak.push(c.id);
+      fb.className = 'callout coral';
+      fb.innerHTML = '<strong>🚨 مسكنا وهم معرفة!</strong> الكارت ده هيرجعلك في الأول عشان ميعملكش مفاجأة في الامتحان.';
+    } else if (high && ok) {
+      state.matrix.mastery++;
+      state.weak = state.weak.filter(x => x !== c.id);
+      state.fsrs[c.lec].ret = Math.min(100, state.fsrs[c.lec].ret + 4);
+      fb.className = 'callout teal';
+      fb.innerHTML = '<strong>💎 إتقان حقيقي!</strong> عاش عليك — ذاكرتك اتدعّمت.';
+      addXP(15, 'إتقان حقيقي!');
+    } else if (!high && !ok) {
+      state.matrix.gap++;
+      if (!state.weak.includes(c.id)) state.weak.push(c.id);
+      fb.className = 'callout amber';
+      fb.innerHTML = '<strong>🟡 فجوة واضحة.</strong> كويس إنك واعي بيها — هتظبطها المرة الجاية.';
+    } else {
+      state.matrix.lucky++;
+      fb.className = 'callout';
+      fb.innerHTML = '<strong>⚡ تخمين صاب!</strong> هنثبّتها كمان مرة عشان تبقى متأكد 100%.';
+      addXP(5);
+    }
+    save(); renderMatrix(); renderFsrs(); renderWorlds(); updateUI();
+    ccIdx = (ccIdx + 1) % deck.length;
+    setTimeout(renderCard, 720);
+  }));
+
+  // ========= FEYNMAN =========
+  let fnIdx = 0;
+  function renderFnTabs() {
+    const bar = document.getElementById('fn-tabs');
+    bar.innerHTML = '';
+    feynmanPrompts.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.className = `pill ${i === fnIdx ? 'active' : ''}`;
+      const sc = state.fnScores[p.id];
+      b.textContent = `${lectureColors[p.lec].emoji} L${p.lec}${sc !== undefined ? ` • ${sc}%` : ''}`;
+      b.addEventListener('click', () => { fnIdx = i; renderFn(); });
+      bar.appendChild(b);
+    });
+  }
+  function renderFn() {
+    renderFnTabs();
+    const p = feynmanPrompts[fnIdx], col = lectureColors[p.lec];
+    const badge = document.getElementById('fn-lec');
+    badge.textContent = `${col.emoji} Lecture ${p.lec}`;
+    badge.style.background = col.soft;
+    badge.style.color = col.c;
+    document.getElementById('fn-title').textContent = p.title;
+    document.getElementById('fn-metaphor').textContent = p.metaphor;
+    document.getElementById('fn-trap').textContent = p.trap;
+    document.getElementById('fn-input').value = '';
+    document.getElementById('fn-res').classList.add('hidden');
+  }
+  document.getElementById('fn-sample').addEventListener('click', () => { document.getElementById('fn-input').value = feynmanPrompts[fnIdx].sample; });
+  document.getElementById('fn-check').addEventListener('click', () => {
+    const p = feynmanPrompts[fnIdx];
+    const txt = document.getElementById('fn-input').value.trim().toLowerCase();
+    if (!txt) { document.getElementById('fn-input').focus(); return; }
+    let hits = 0;
+    const box = document.getElementById('fn-pillars');
+    box.innerHTML = '';
+    p.pillars.forEach(pil => {
+      const ok = pil.k.some(w => txt.includes(w.toLowerCase()));
+      if (ok) hits++;
+      const div = document.createElement('div');
+      div.className = `callout ${ok ? 'teal' : 'amber'}`;
+      div.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:800;"><span>${pil.n}</span><span>${ok ? '✓ موجود' : 'ناقص'}</span></div>${ok ? '' : `<span style="color:var(--muted);">${pil.t}</span>`}`;
+      box.appendChild(div);
+    });
+    const pct = Math.round((hits / p.pillars.length) * 100);
+    state.fnScores[p.id] = pct;
+    document.getElementById('fn-badge').textContent = `تغطية: ${pct}%`;
+    document.getElementById('fn-res').classList.remove('hidden');
+    if (pct === 100) { boomConfetti(); addXP(25, 'شرح عالمي يا فاينمان!'); } else { addXP(10, 'محاولة ممتازة!'); }
+    renderFnTabs();
+  });
+
+  // ========= QUIZ =========
+  let qList = [], qIdx = 0, qScore = 0, qStreak = 0, qHist = [], qLock = false;
+  function rebuildQuiz() {
+    const v = document.getElementById('qz-filter').value;
+    qList = v === 'all' ? [...quizBank].sort(() => Math.random() - 0.5) : quizBank.filter(x => String(x.lec) === v);
+    qIdx = 0; qScore = 0; qStreak = 0; qHist = [];
+    renderQuiz();
+  }
+  function renderQuiz() {
+    const act = document.getElementById('qz-active'), dn = document.getElementById('qz-done');
+    if (qIdx >= qList.length) {
+      act.classList.add('hidden'); dn.classList.remove('hidden');
+      const pct = Math.round((qScore / qList.length) * 100);
+      state.lastQuiz = pct;
+      save(); updateUI();
+      if (pct >= 75) { boomConfetti(); addXP(60, 'أداء أسطوري في التحدي!'); }
+      document.getElementById('qz-emoji').textContent = pct >= 85 ? '🏆' : pct >= 60 ? '🔥' : '💪';
+      document.getElementById('qz-final-title').textContent = `${qScore} من ${qList.length} (${pct}%)`;
+      document.getElementById('qz-final-sub').textContent = pct >= 80 ? 'إنت كده جاهز تدخل الامتحان وإنت مبتسم!' : 'بداية حلوة! راجع الغلطات تحت وهتقفّلها المرة الجاية.';
+      const rv = document.getElementById('qz-review');
+      rv.innerHTML = '';
+      qHist.forEach((h, i) => {
+        const d = document.createElement('div');
+        d.className = `callout ${h.ok ? 'teal' : 'coral'}`;
+        d.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;font-weight:800;"><span class="ltr">${i+1}. ${h.q}</span><span>${h.ok ? '✓' : '✗'}</span></div><span style="color:var(--muted);">${h.exp}</span>`;
+        rv.appendChild(d);
+      });
+      return;
+    }
+    act.classList.remove('hidden'); dn.classList.add('hidden'); qLock = false;
+    const cur = qList[qIdx], col = lectureColors[cur.lec];
+    const tag = document.getElementById('qz-tag');
+    tag.textContent = `${col.emoji} ${cur.src}`;
+    tag.style.background = col.soft; tag.style.color = col.c;
+    document.getElementById('qz-streak').textContent = `🔥 x${qStreak}`;
+    document.getElementById('qz-meta').textContent = `${qIdx + 1} / ${qList.length}`;
+    document.getElementById('qz-bar').style.width = `${((qIdx + 1) / qList.length) * 100}%`;
+    document.getElementById('qz-q').textContent = cur.q;
+    document.getElementById('qz-fb').classList.add('hidden');
+    document.getElementById('qz-next').classList.add('hidden');
+    document.getElementById('qz-live').textContent = `الصح: ${qScore}`;
+    const opts = document.getElementById('qz-opts');
+    opts.innerHTML = '';
+    const letters = ['A','B','C','D'];
+    cur.opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = 'qz-opt';
+      b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${o}</span>`;
+      b.addEventListener('click', () => {
+        if (qLock) return; qLock = true;
+        const ok = i === cur.ans;
+        if (ok) { qScore++; qStreak++; addXP(10); } else { qStreak = 0; }
+        qHist.push({ q: cur.q, ok, exp: cur.exp });
+        opts.querySelectorAll('.qz-opt').forEach((x, xi) => {
+          x.disabled = true;
+          if (xi === cur.ans) x.classList.add('correct');
+          else if (xi === i && !ok) x.classList.add('wrong');
+          else x.style.opacity = '0.5';
+        });
+        const fb = document.getElementById('qz-fb');
+        fb.className = `callout ${ok ? 'teal' : 'coral'}`;
+        fb.innerHTML = `<strong>${ok ? '🔥 برافو عليك!' : '👀 ولا يهمك، خد بالك من دي:'}</strong><span class="ltr">${cur.exp}</span><span style="font-size:12px;color:var(--muted);">فخ: ${cur.trap}</span>`;
+        document.getElementById('qz-streak').textContent = `🔥 x${qStreak}`;
+        document.getElementById('qz-live').textContent = `الصح: ${qScore}`;
+        const nx = document.getElementById('qz-next');
+        nx.textContent = qIdx === qList.length - 1 ? 'شوف النتيجة 🏆' : 'السؤال اللي بعده ←';
+        nx.classList.remove('hidden');
+      });
+      opts.appendChild(b);
+    });
+  }
+  document.getElementById('qz-filter').addEventListener('change', rebuildQuiz);
+  document.getElementById('qz-next').addEventListener('click', () => { qIdx++; renderQuiz(); });
+  document.getElementById('qz-restart').addEventListener('click', rebuildQuiz);
+
+  // ========= INIT =========
+  renderWorlds();
+  renderLecPills();
+  renderLectures();
+  renderFsrs();
+  renderCard();
+  renderMatrix();
+  renderFn();
+  rebuildQuiz();
+  updateUI();
+  paintTimer();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
